@@ -1,11 +1,41 @@
-<div align="center">
+# Little Heartbeat 💖
 
-<img width="1200" height="475" alt="GHBanner" src="https://github.com/user-attachments/assets/0aa67016-6eaf-458a-adb2-6e31a0763ed6" />
+A premium AI-powered pregnancy care companion for Indian women.
 
-  <h1>Built with AI Studio</h2>
+## 🚀 Features
+- **AI Companion:** Chat with "Little Heartbeat" for personalized advice, symptom analysis, and reassurance.
+- **Voice Assistant:** Full Speech-to-Text and Text-to-Speech support in 9 Indian languages.
+- **Daily Planner:** Track BP and Sugar targets with smart reminders.
+- **Panic Button:** Immediate emergency support and calming breathing exercises.
+- **Exercise Tracker:** Trimester-specific, pregnancy-safe exercises.
+- **Symptom Logger:** Log and analyze symptoms with AI-driven insights.
 
-  <p>The fastest path from prompt to production with Gemini.</p>
+## 🛠️ Tech Stack
+- **Framework:** React Native (Expo)
+- **Styling:** NativeWind (Tailwind CSS)
+- **AI:** Google Gemini API
+- **State Management:** Zustand
+- **Animations:** React Native Reanimated & Framer Motion
+- **Icons:** Lucide React Native
 
-  <a href="https://aistudio.google.com/apps">Start building</a>
+## 📦 Setup Instructions
+1. **Clone the repository.**
+2. **Install dependencies:**
+   ```bash
+   npm install
+   ```
+3. **Configure Environment Variables:**
+   Create a `.env` file and add your Gemini API key:
+   ```env
+   GEMINI_API_KEY=your_api_key_here
+   ```
+4. **Run the app:**
+   ```bash
+   npx expo start
+   ```
 
-</div>
+## 🌍 Multi-language Support
+Supports English, Hindi, Kannada, Tamil, Telugu, Bengali, Marathi, Gujarati, and Malayalam.
+
+## ⚠️ Disclaimer
+This application is for informational purposes only and is not a substitute for professional medical advice, diagnosis, or treatment. Always seek the advice of your physician or other qualified health provider with any questions you may have regarding a medical condition.

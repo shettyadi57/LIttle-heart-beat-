@@ -1,0 +1,5 @@
+{
+  "name": "Little Heartbeat",
+  "description": "A premium AI-powered pregnancy care companion for Indian women, featuring voice assistance, health tracking, and emergency support.",
+  "requestFramePermissions": ["microphone", "notifications"]
+}
