@@ -1,13 +1,24 @@
 import React, { useState, useEffect, useRef } from 'react';
-import { Mic, Send, Volume2, VolumeX, User, Bot } from 'lucide-react';
-import { callGemini } from '../services/gemini';
+import { Mic, Send, Volume2, User, Bot, Sparkles, AlertTriangle } from 'lucide-react';
+import { callGroq } from '../services/groq';
 import { useAppStore } from '../store/useAppStore';
 import { i18n } from '../i18n';
+import { motion, AnimatePresence } from 'framer-motion';
+
+const SUGGESTED_CHIPS = [
+  'Why does my back hurt?',
+  'Can I eat mango?',
+  'Baby movement today',
+  'Safe exercises',
+  'Morning sickness',
+  'Nutrition advice',
+  'Emotional support',
+];
 
 export default function ChatScreen() {
   const { profile, symptomLogs } = useAppStore();
   const [messages, setMessages] = useState<{ role: 'user' | 'ai'; text: string }[]>([
-    { role: 'ai', text: i18n.t('welcome') + "! How can I help you today?" }
+    { role: 'ai', text: "Hello! I am your companion, Little HeartBeat. I'm here to support you with pregnancy tips, dietary advice, or just comfort you when you need a didi (elder sister) to talk to. 🌸" }
   ]);
   const [input, setInput] = useState('');
   const [loading, setLoading] = useState(false);
@@ -36,7 +47,7 @@ export default function ChatScreen() {
     
     const context = `User Name: ${profile.name}\nDue Date: ${profile.dueDate}\nRecent Symptoms:\n${recentSymptoms}`;
 
-    const aiResponse = await callGemini(
+    const aiResponse = await callGroq(
       messageText, 
       profile.translateAI ? profile.language : 'en',
       context
@@ -80,70 +91,125 @@ export default function ChatScreen() {
     setIsSpeaking(true);
   };
 
+  // Helper to check if emergency is detected in the response to display panic warning
+  const containsEmergency = (text: string) => {
+    const lower = text.toLowerCase();
+    return lower.includes('doctor immediately') || lower.includes('emergency') || lower.includes('panic button') || lower.includes('danger sign');
+  };
+
   return (
-    <div className="flex flex-col h-full bg-[#FCE4EC]">
-      <header className="bg-white p-4 border-b border-pink-100 flex items-center shadow-sm">
-        <div className="w-10 h-10 bg-pink-50 rounded-full flex items-center justify-center mr-3">
-          <Bot size={24} className="text-[#F06292]" />
+    <div className="flex flex-col h-full bg-[#FFF8FB]">
+      {/* Header */}
+      <header className="bg-white p-4 border-b border-pink-100 flex items-center shadow-sm relative">
+        <div className="relative mr-3">
+          {/* Glowing ring */}
+          <div className="absolute inset-0 bg-[#FF7AA2] rounded-full filter blur-sm opacity-55 animate-pulse" />
+          <div className="w-10 h-10 bg-gradient-to-tr from-[#FF7AA2] to-[#8F6AFF] rounded-full flex items-center justify-center relative z-10">
+            <Bot size={22} className="text-white" />
+          </div>
+          <div className="absolute bottom-0 right-0 w-2.5 h-2.5 bg-green-500 rounded-full border-2 border-white z-20" />
         </div>
         <div>
-          <h2 className="font-bold text-gray-800">{i18n.t('chat')}</h2>
-          <p className="text-[10px] text-green-500 font-medium uppercase tracking-wider">Online</p>
+          <h2 className="font-black text-gray-800 text-sm">Little HeartBeat AI</h2>
+          <p className="text-[10px] text-green-500 font-bold uppercase tracking-wider">Compassionate Companion</p>
         </div>
       </header>
 
+      {/* Messages */}
       <div 
         ref={scrollRef}
         className="flex-1 overflow-y-auto p-4 space-y-4"
       >
-        {messages.map((msg, i) => (
-          <div 
-            key={i}
-            className={`flex ${msg.role === 'user' ? 'justify-end' : 'justify-start'}`}
-          >
-            <div 
-              className={`max-w-[85%] p-4 rounded-2xl shadow-sm relative ${
-                msg.role === 'user' 
-                  ? 'bg-[#E3F2FD] text-gray-800 rounded-tr-none' 
-                  : 'bg-white text-gray-800 rounded-tl-none'
-              }`}
+        {messages.map((msg, i) => {
+          const isEmergency = msg.role === 'ai' && containsEmergency(msg.text);
+          return (
+            <motion.div 
+              key={i}
+              initial={{ opacity: 0, y: 12 }}
+              animate={{ opacity: 1, y: 0 }}
+              className={`flex ${msg.role === 'user' ? 'justify-end' : 'justify-start'}`}
             >
-              <p className="text-sm leading-relaxed whitespace-pre-wrap">{msg.text}</p>
-              {msg.role === 'ai' && (
-                <button 
-                  onClick={() => speak(msg.text)}
-                  className="mt-2 text-[#F06292] hover:opacity-70 transition-opacity"
-                >
-                  <Volume2 size={16} />
-                </button>
-              )}
-            </div>
-          </div>
-        ))}
+              <div 
+                className={`max-w-[85%] p-4 rounded-[24px] shadow-sm relative ${
+                  msg.role === 'user' 
+                    ? 'bg-gradient-to-r from-[#FF7AA2] to-[#FF5E8E] text-white rounded-tr-none' 
+                    : isEmergency 
+                    ? 'bg-red-50 border border-red-200 text-gray-800 rounded-tl-none' 
+                    : 'bg-white border border-pink-50 text-gray-800 rounded-tl-none'
+                }`}
+              >
+                {isEmergency && (
+                  <div className="flex items-center gap-1.5 text-red-600 font-bold text-xs mb-2">
+                    <AlertTriangle size={14} />
+                    <span>Potential Warning Symptoms Detected</span>
+                  </div>
+                )}
+                
+                <p className="text-xs leading-relaxed whitespace-pre-wrap font-medium">{msg.text}</p>
+                
+                {msg.role === 'ai' && (
+                  <div className="flex items-center gap-2 mt-2.5">
+                    <button 
+                      onClick={() => speak(msg.text)}
+                      className={`text-[#FF7AA2] hover:opacity-75 ${isSpeaking ? 'animate-pulse' : ''}`}
+                    >
+                      <Volume2 size={15} />
+                    </button>
+                    <span className="text-[9px] text-gray-400 font-bold uppercase">AI Didi</span>
+                  </div>
+                )}
+              </div>
+            </motion.div>
+          );
+        })}
+        
         {loading && (
           <div className="flex justify-start">
-            <div className="bg-white p-4 rounded-2xl rounded-tl-none shadow-sm">
-              <div className="flex space-x-1">
-                <div className="w-2 h-2 bg-pink-200 rounded-full animate-bounce" />
-                <div className="w-2 h-2 bg-pink-300 rounded-full animate-bounce [animation-delay:0.2s]" />
-                <div className="w-2 h-2 bg-pink-400 rounded-full animate-bounce [animation-delay:0.4s]" />
+            <div className="bg-white border border-pink-50 p-4 rounded-2xl rounded-tl-none shadow-sm">
+              <div className="flex space-x-1.5 items-center">
+                <div className="w-2 h-2 bg-[#FF7AA2] rounded-full animate-bounce" />
+                <div className="w-2 h-2 bg-[#FFD6E5] rounded-full animate-bounce [animation-delay:0.2s]" />
+                <div className="w-2 h-2 bg-[#8F6AFF] rounded-full animate-bounce [animation-delay:0.4s]" />
               </div>
             </div>
           </div>
         )}
       </div>
 
-      <div className="p-4 bg-white border-t border-pink-100 flex items-center space-x-2">
+      {/* Suggested Prompt Chips */}
+      {messages.length === 1 && (
+        <div className="px-4 py-2">
+          <div className="flex items-center gap-1 text-[10px] text-gray-400 font-bold uppercase tracking-wider mb-2">
+            <Sparkles size={12} className="text-[#FF7AA2]" /> Suggested Questions
+          </div>
+          <div className="flex flex-wrap gap-2">
+            {SUGGESTED_CHIPS.map((chip, idx) => (
+              <motion.button
+                key={idx}
+                onClick={() => handleSend(chip)}
+                whileHover={{ scale: 1.02 }}
+                whileTap={{ scale: 0.98 }}
+                className="bg-white border border-pink-100 hover:border-[#FF7AA2] text-[#FF7AA2] px-3.5 py-2 rounded-full text-xs font-semibold shadow-sm text-left"
+              >
+                {chip}
+              </motion.button>
+            ))}
+          </div>
+        </div>
+      )}
+
+      {/* Input controls */}
+      <div className="p-4 bg-white border-t border-pink-100 flex items-center gap-2">
         <button 
           onClick={startListening}
-          className={`p-3 rounded-full transition-colors ${isListening ? 'bg-red-100 text-red-500' : 'bg-pink-50 text-[#F06292]'}`}
+          className={`p-3 rounded-full transition-colors ${isListening ? 'bg-red-100 text-red-500 animate-pulse' : 'bg-pink-50 text-[#FF7AA2]'}`}
         >
-          <Mic size={24} />
+          <Mic size={20} />
         </button>
         
         <textarea
-          className="flex-1 bg-gray-50 p-3 rounded-2xl text-sm border border-gray-100 focus:outline-none focus:border-pink-300 resize-none h-12"
-          placeholder="Type your question..."
+          className="flex-1 bg-gray-50 p-3 rounded-2xl text-xs border border-gray-100 focus:outline-none focus:border-pink-300 resize-none h-11 text-gray-800"
+          placeholder="Ask AI Didi a question..."
           value={input}
           onChange={(e) => setInput(e.target.value)}
           onKeyDown={(e) => {
@@ -157,9 +223,9 @@ export default function ChatScreen() {
         <button 
           onClick={() => handleSend()}
           disabled={!input.trim() || loading}
-          className="p-3 bg-[#F06292] text-white rounded-full disabled:opacity-50 shadow-md"
+          className="p-3 bg-[#FF7AA2] text-white rounded-full disabled:opacity-50 shadow-md active:scale-95 transition-transform"
         >
-          <Send size={24} />
+          <Send size={20} />
         </button>
       </div>
     </div>
