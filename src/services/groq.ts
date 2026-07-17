@@ -6,7 +6,7 @@ const GROQ_API_URL = 'https://api.groq.com/openai/v1/chat/completions';
 
 export const callGroq = async (prompt: string, language: string = 'en', context: string = '') => {
   try {
-    const apiKey = import.meta.env.VITE_GROQ_API_KEY as string;
+    const apiKey = (import.meta as any).env.VITE_GROQ_API_KEY as string;
     if (!apiKey) {
       console.warn('VITE_GROQ_API_KEY not set. Add it to your .env file.');
       return "⚠️ AI service not configured. Please add your VITE_GROQ_API_KEY to the .env file.";

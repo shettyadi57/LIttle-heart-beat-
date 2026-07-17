@@ -6,11 +6,11 @@ import { callGroq } from '../services/groq';
 import { motion, AnimatePresence } from 'framer-motion';
 
 const COMMON_SYMPTOMS = [
-  { id: 'back_pain', label: 'Back Pain', icon: Heart, color: 'text-red-500 bg-red-50' },
-  { id: 'nausea', label: 'Nausea', icon: Thermometer, color: 'text-orange-500 bg-orange-50' },
-  { id: 'swelling', label: 'Swelling', icon: Activity, color: 'text-blue-500 bg-blue-50' },
-  { id: 'headache', label: 'Headache', icon: Brain, color: 'text-purple-500 bg-purple-50' },
-  { id: 'fatigue', label: 'Fatigue', icon: Activity, color: 'text-amber-500 bg-amber-50' },
+  { id: 'back_pain', label: 'Back Pain', icon: Heart },
+  { id: 'nausea', label: 'Nausea', icon: Thermometer },
+  { id: 'swelling', label: 'Swelling', icon: Activity },
+  { id: 'headache', label: 'Headache', icon: Brain },
+  { id: 'fatigue', label: 'Fatigue', icon: Activity },
 ];
 
 export default function SymptomsScreen() {
@@ -47,18 +47,17 @@ export default function SymptomsScreen() {
   };
 
   return (
-    <div className="flex flex-col h-full bg-[#FFF8FB] pb-28">
+    <div className="flex flex-col h-full bg-transparent">
       {/* Header */}
-      <div className="bg-gradient-to-br from-[#FF7AA2] to-[#FFD6E5] px-5 pt-12 pb-6 text-white relative overflow-hidden">
-        <div className="absolute -top-10 -right-10 w-40 h-40 bg-white opacity-10 rounded-full" />
-        <h1 className="text-2xl font-black mb-1 relative z-10">{i18n.t('symptoms') || 'Symptoms'} Logger</h1>
-        <p className="text-pink-100 text-sm relative z-10">Track logs and get instant AI guidance</p>
+      <div className="bg-[#f4ede7] rounded-3xl p-6 border border-[#e8e1dc] shadow-sm relative overflow-hidden mb-6">
+        <h1 className="font-serif text-2xl font-bold text-[#1e1b18] mb-1">{i18n.t('symptoms') || 'Symptom Logger'}</h1>
+        <p className="text-gray-500 text-xs font-semibold">Track physical changes and get instant AI guidance</p>
       </div>
 
-      <div className="flex-1 overflow-y-auto p-5 space-y-5">
+      <div className="flex-1 overflow-y-auto space-y-5 pb-12">
         {/* Logger Card */}
-        <div className="bg-white rounded-[28px] p-5 shadow-sm border border-pink-50 space-y-4">
-          <h2 className="text-sm font-bold text-gray-800 uppercase tracking-wider">Select Today's Symptoms</h2>
+        <div className="bg-white rounded-3xl p-5 border border-[#e8e1dc] shadow-sm space-y-4">
+          <h2 className="text-xs font-bold text-gray-800 uppercase tracking-wider">Select Symptoms</h2>
           
           <div className="flex flex-wrap gap-2">
             {COMMON_SYMPTOMS.map(s => {
@@ -69,25 +68,25 @@ export default function SymptomsScreen() {
                   onClick={() => toggleSymptom(s.id)}
                   className={`flex items-center px-4 py-2.5 rounded-full border text-xs font-bold transition-all ${
                     isSelected 
-                      ? 'bg-pink-100 border-[#FF7AA2] text-[#FF7AA2] scale-102' 
-                      : 'bg-gray-50 border-gray-100 text-gray-600'
+                      ? 'bg-[#506072] border-[#506072] text-white' 
+                      : 'bg-[#faf2ed] border-transparent text-gray-600'
                   }`}
                 >
-                  <s.icon size={14} className={`mr-1.5 ${isSelected ? 'text-[#FF7AA2]' : 'text-gray-400'}`} />
+                  <s.icon size={13} className="mr-1.5" />
                   {s.label}
                 </button>
               );
             })}
-            <button className="flex items-center px-4 py-2.5 rounded-full border bg-gray-50 border-gray-100 text-gray-400 text-xs font-bold">
-              <Plus size={14} className="mr-1" />
+            <button className="flex items-center px-4 py-2.5 rounded-full border bg-white border-[#e8e1dc] text-gray-400 text-xs font-bold cursor-not-allowed">
+              <Plus size={13} className="mr-1" />
               Custom
             </button>
           </div>
 
-          <div className="border-t border-gray-50 pt-4">
+          <div className="border-t border-[#e8e1dc] pt-4">
             <div className="flex justify-between mb-2">
-              <span className="text-gray-600 font-bold text-xs uppercase tracking-wider">Severity Level</span>
-              <span className="text-[#FF7AA2] font-black text-sm">{severity} / 5</span>
+              <span className="text-[10px] text-gray-400 font-bold uppercase tracking-wider">Severity Level</span>
+              <span className="text-[#506072] font-black text-sm">{severity} / 5</span>
             </div>
             <input 
               type="range" 
@@ -95,9 +94,9 @@ export default function SymptomsScreen() {
               max="5" 
               value={severity} 
               onChange={(e) => setSeverity(parseInt(e.target.value))}
-              className="w-full accent-[#FF7AA2]"
+              className="w-full accent-[#506072]"
             />
-            <div className="flex justify-between text-[9px] text-gray-400 font-bold mt-1 uppercase">
+            <div className="flex justify-between text-[9px] text-gray-400 font-bold mt-1 uppercase tracking-wider">
               <span>Mild</span>
               <span>Moderate</span>
               <span>Severe</span>
@@ -107,23 +106,23 @@ export default function SymptomsScreen() {
           <button 
             onClick={handleLog}
             disabled={selected.length === 0}
-            className="w-full bg-[#FF7AA2] text-white p-4 rounded-2xl font-bold text-sm shadow-md disabled:opacity-50 active:scale-95 transition-transform"
+            className="w-full bg-[#506072] hover:bg-[#3d4a57] text-white p-3.5 rounded-2xl font-bold text-xs uppercase tracking-widest shadow-md disabled:opacity-50 transition-all"
           >
             Log Entry
           </button>
         </div>
 
-        {/* AI Analysis */}
+        {/* AI Analysis response */}
         <AnimatePresence>
           {loading && (
             <motion.div 
               initial={{ opacity: 0, y: 10 }}
               animate={{ opacity: 1, y: 0 }}
-              className="bg-purple-50 rounded-[28px] p-5 border border-purple-100 animate-pulse"
+              className="bg-[#ebdaf4] rounded-3xl p-5 border border-[#d6c1e2] animate-pulse"
             >
-              <div className="h-4 bg-purple-200 rounded w-1/3 mb-2" />
-              <div className="h-3 bg-purple-100 rounded w-full mb-1" />
-              <div className="h-3 bg-purple-100 rounded w-2/3" />
+              <div className="h-4 bg-[#6b5e74] bg-opacity-20 rounded w-1/3 mb-2" />
+              <div className="h-3 bg-[#6b5e74] bg-opacity-10 rounded w-full mb-1" />
+              <div className="h-3 bg-[#6b5e74] bg-opacity-10 rounded w-2/3" />
             </motion.div>
           )}
 
@@ -131,46 +130,49 @@ export default function SymptomsScreen() {
             <motion.div 
               initial={{ opacity: 0, y: 10 }}
               animate={{ opacity: 1, y: 0 }}
-              className="bg-gradient-to-r from-purple-50 to-indigo-50 rounded-[28px] p-5 border border-purple-100"
+              className="bg-[#ebdaf4] rounded-3xl p-5 border border-[#d6c1e2] bg-opacity-80"
             >
-              <div className="flex items-center gap-2 mb-2">
-                <Sparkles size={16} className="text-[#8F6AFF]" />
-                <h3 className="text-[#8F6AFF] font-bold text-sm">AI Didi Guidance</h3>
+              <div className="flex items-center gap-2 mb-2.5">
+                <Sparkles size={16} className="text-[#665a6f]" />
+                <h3 className="text-[#6b5e74] text-xs font-bold uppercase tracking-wider">AI companion Analysis</h3>
               </div>
               <p className="text-gray-700 leading-relaxed text-xs font-semibold">{analysis}</p>
             </motion.div>
           )}
         </AnimatePresence>
 
-        {/* History */}
-        <div className="space-y-3">
-          <div className="section-header">
-            <h3 className="section-title">Logged History</h3>
-            <span className="text-xs text-gray-400 font-bold">Timeline</span>
-          </div>
+        {/* Symptoms Logs History */}
+        <div className="space-y-3.5">
+          <h3 className="font-serif text-sm font-bold text-gray-800">Logged History</h3>
 
-          {symptomLogs.length === 0 && (
-            <div className="bg-white rounded-[24px] p-8 text-center border border-pink-50">
+          {symptomLogs.length === 0 ? (
+            <div className="bg-white rounded-3xl p-8 text-center border border-[#e8e1dc]">
               <span className="text-3xl">📋</span>
-              <p className="text-gray-400 text-xs font-semibold mt-2">No symptom logs found</p>
+              <p className="text-gray-400 text-xs font-semibold mt-2">No symptom logs found today</p>
+            </div>
+          ) : (
+            <div className="space-y-2">
+              {symptomLogs.map(log => (
+                <div key={log.id} className="bg-[#faf2ed] rounded-2xl p-4 border border-[#e8e1dc]/60 flex items-center justify-between">
+                  <div>
+                    <p className="text-gray-800 font-bold text-xs">{log.symptoms.join(', ')}</p>
+                    <p className="text-gray-400 text-[9px] font-bold mt-0.5">
+                      {new Date(log.timestamp).toLocaleDateString('en-IN', { weekday: 'short', day: 'numeric', month: 'short' })}
+                    </p>
+                  </div>
+                  <div className={`px-2.5 py-0.5 rounded-full text-[9px] font-bold border ${
+                    log.severity >= 4 
+                      ? 'bg-[#ffdad6] border-[#ba1a1a]/20 text-[#ba1a1a]' 
+                      : log.severity >= 3 
+                      ? 'bg-amber-50 border-amber-200 text-amber-600' 
+                      : 'bg-[#d8e6d8] border-[#bccabd]/40 text-[#3d4a40]'
+                  }`}>
+                    Lvl {log.severity} Severity
+                  </div>
+                </div>
+              ))}
             </div>
           )}
-
-          {symptomLogs.map(log => (
-            <div key={log.id} className="bg-white rounded-[24px] p-4 shadow-sm border border-pink-50 flex items-center justify-between">
-              <div>
-                <p className="text-gray-800 font-bold text-sm">{log.symptoms.join(', ')}</p>
-                <p className="text-gray-400 text-[10px] mt-0.5">
-                  {new Date(log.timestamp).toLocaleDateString('en-IN', { weekday: 'short', day: 'numeric', month: 'short' })} at {new Date(log.timestamp).toLocaleTimeString([], {hour: '2-digit', minute:'2-digit'})}
-                </p>
-              </div>
-              <div className={`px-3 py-1 rounded-full text-[10px] font-black ${
-                log.severity >= 4 ? 'bg-red-50 text-red-600' : log.severity >= 3 ? 'bg-amber-50 text-amber-600' : 'bg-green-50 text-green-600'
-              }`}>
-                L{log.severity} Severity
-              </div>
-            </div>
-          ))}
         </div>
       </div>
     </div>

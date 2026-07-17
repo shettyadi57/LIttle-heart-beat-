@@ -1,15 +1,15 @@
 import React, { useState } from 'react';
 import { useAppStore } from '../store/useAppStore';
 import { motion } from 'framer-motion';
-import { Moon, Sun, ChevronRight } from 'lucide-react';
+import { Moon, Heart, ChevronRight, BookOpen, Clock, Activity } from 'lucide-react';
 import type { MoodLog } from '../store/useAppStore';
 
 const MOOD_OPTIONS = [
-  { value: 1, emoji: '😭', label: 'Very Sad', color: 'bg-blue-100 text-blue-600' },
-  { value: 2, emoji: '😔', label: 'Sad', color: 'bg-indigo-100 text-indigo-600' },
-  { value: 3, emoji: '😐', label: 'Okay', color: 'bg-gray-100 text-gray-600' },
-  { value: 4, emoji: '😊', label: 'Happy', color: 'bg-amber-100 text-amber-600' },
-  { value: 5, emoji: '😄', label: 'Great!', color: 'bg-green-100 text-green-600' },
+  { value: 1, emoji: '😭', label: 'Very Sad', color: 'bg-red-50 text-[#ba1a1a] border-red-100' },
+  { value: 2, emoji: '😔', label: 'Sad', color: 'bg-[#faf2ed] text-gray-600 border-[#e8e1dc]' },
+  { value: 3, emoji: '😐', label: 'Okay', color: 'bg-[#faf2ed] text-gray-600 border-[#e8e1dc]' },
+  { value: 4, emoji: '😊', label: 'Happy', color: 'bg-[#faf2ed] text-[#556257] border-[#bccabd]/40' },
+  { value: 5, emoji: '😄', label: 'Great!', color: 'bg-[#faf2ed] text-[#506072] border-[#e8e1dc]' },
 ];
 
 const SLEEP_QUALITIES = [
@@ -71,121 +71,147 @@ export default function JournalScreen() {
     .sort((a, b) => new Date(a.date).getTime() - new Date(b.date).getTime());
 
   return (
-    <div className="flex flex-col h-full bg-[#FFF8FB]">
+    <div className="flex flex-col h-full bg-transparent">
       {/* Header */}
-      <div className="bg-gradient-to-br from-violet-400 to-purple-500 px-5 pt-12 pb-6 text-white relative overflow-hidden">
-        <div className="absolute -top-10 -right-10 w-40 h-40 bg-white opacity-10 rounded-full" />
-        <h1 className="text-2xl font-black mb-1 relative z-10">📔 My Journal</h1>
-        <p className="text-violet-100 text-sm relative z-10">Track your mood and sleep</p>
+      <div className="bg-[#f4ede7] rounded-3xl p-6 border border-[#e8e1dc] shadow-sm relative overflow-hidden mb-6">
+        <h1 className="font-serif text-2xl font-bold text-[#1e1b18] mb-1">📔 Daily Journal</h1>
+        <p className="text-gray-500 text-xs font-semibold">Track your mood, sleep, and daily maternal journal</p>
       </div>
 
-      <div className="flex-1 overflow-y-auto p-5 space-y-5">
-        {/* Affirmation card */}
+      <div className="flex-1 overflow-y-auto space-y-5 pb-12">
+        {/* Affirmation Card */}
         <motion.div
           initial={{ opacity: 0, y: 10 }}
           animate={{ opacity: 1, y: 0 }}
-          className="bg-gradient-to-r from-violet-50 to-purple-50 rounded-[28px] p-5 border border-violet-100"
+          className="bg-[#ebdaf4] rounded-3xl p-5 border border-[#d6c1e2] bg-opacity-70"
         >
-          <p className="text-xs text-violet-500 font-bold uppercase tracking-wider mb-2">✨ Daily Affirmation</p>
-          <p className="text-violet-800 font-semibold text-sm leading-relaxed italic">{todayAffirmation}</p>
+          <p className="text-[10px] text-[#6b5e74] font-bold uppercase tracking-wider mb-1.5">✨ Daily Affirmation</p>
+          <p className="text-[#21172a] font-serif text-sm font-semibold italic leading-relaxed">
+            "{todayAffirmation}"
+          </p>
         </motion.div>
 
-        {/* Mood check-in */}
-        <div className="bg-white rounded-[28px] p-5 shadow-sm">
-          <h3 className="text-base font-bold text-gray-800 mb-4">How are you feeling? 💭</h3>
+        {/* Entry Card */}
+        <div className="bg-white rounded-3xl p-5 border border-[#e8e1dc] shadow-sm">
+          <h3 className="font-serif text-base font-bold text-gray-800 mb-4">How are you feeling?</h3>
           <div className="flex justify-between mb-6">
-            {MOOD_OPTIONS.map(m => (
-              <button
-                key={m.value}
-                onClick={() => setSelectedMood(m.value)}
-                className="flex flex-col items-center gap-1.5 group"
-              >
-                <div className={`w-12 h-12 rounded-2xl flex items-center justify-center text-2xl transition-all ${
-                  selectedMood === m.value ? m.color + ' scale-110 shadow-sm' : 'bg-gray-50'
-                }`}>
-                  {m.emoji}
-                </div>
-                <span className={`text-[10px] font-medium ${selectedMood === m.value ? 'text-gray-700' : 'text-gray-400'}`}>
-                  {m.label}
-                </span>
-              </button>
-            ))}
+            {MOOD_OPTIONS.map(m => {
+              const isSelected = selectedMood === m.value;
+              return (
+                <button
+                  key={m.value}
+                  onClick={() => setSelectedMood(m.value)}
+                  className="flex flex-col items-center gap-1.5"
+                >
+                  <div className={`w-11 h-11 rounded-2xl flex items-center justify-center text-xl border transition-all ${
+                    isSelected 
+                      ? 'bg-[#506072] border-[#506072] text-white scale-110 shadow-sm' 
+                      : 'bg-[#faf2ed] border-transparent text-gray-400'
+                  }`}>
+                    {m.emoji}
+                  </div>
+                  <span className={`text-[9px] font-bold uppercase tracking-wider ${isSelected ? 'text-gray-800' : 'text-gray-400'}`}>
+                    {m.label.split(' ')[0]}
+                  </span>
+                </button>
+              );
+            })}
           </div>
 
-          {/* Sleep section */}
-          <div className="border-t border-gray-50 pt-4">
-            <h4 className="text-sm font-bold text-gray-700 mb-3 flex items-center gap-2">
-              <Moon size={16} className="text-violet-500" /> Last Night's Sleep
+          {/* Sleep segment */}
+          <div className="border-t border-[#e8e1dc] pt-4">
+            <h4 className="text-xs font-bold text-gray-700 mb-3 flex items-center gap-2">
+              <Moon size={14} className="text-[#506072]" />
+              <span>Last Night's Sleep</span>
             </h4>
 
             <div className="flex items-center gap-3 mb-4">
-              <button onClick={() => setSleepHours(h => Math.max(0, h - 0.5))} className="w-8 h-8 bg-gray-100 rounded-full font-bold text-gray-600">−</button>
+              <button 
+                onClick={() => setSleepHours(h => Math.max(0, h - 0.5))} 
+                className="w-8 h-8 bg-[#faf2ed] hover:bg-[#f4ede7] rounded-full font-bold text-gray-600 flex items-center justify-center border border-[#e8e1dc]"
+              >
+                −
+              </button>
               <div className="flex-1 text-center">
-                <span className="text-3xl font-black text-violet-600">{sleepHours}</span>
-                <span className="text-gray-500 text-sm font-medium ml-1">hrs</span>
+                <span className="text-3xl font-serif font-black text-[#506072]">{sleepHours}</span>
+                <span className="text-gray-400 text-xs font-bold uppercase tracking-wider ml-1">hours</span>
               </div>
-              <button onClick={() => setSleepHours(h => Math.min(12, h + 0.5))} className="w-8 h-8 bg-violet-500 rounded-full text-white font-bold">+</button>
+              <button 
+                onClick={() => setSleepHours(h => Math.min(12, h + 0.5))} 
+                className="w-8 h-8 bg-[#506072] hover:bg-[#3d4a57] rounded-full text-white font-bold flex items-center justify-center shadow-sm"
+              >
+                +
+              </button>
             </div>
 
             <div>
-              <p className="text-xs text-gray-500 font-medium mb-2">Sleep Quality</p>
-              <div className="flex gap-2 justify-between">
-                {SLEEP_QUALITIES.map(q => (
-                  <button
-                    key={q.value}
-                    onClick={() => setSleepQuality(q.value)}
-                    className={`flex-1 flex flex-col items-center gap-1 p-2 rounded-xl border transition-all ${
-                      sleepQuality === q.value ? 'border-violet-300 bg-violet-50' : 'border-gray-100 bg-gray-50'
-                    }`}
-                  >
-                    <span className="text-lg">{q.emoji}</span>
-                    <span className="text-[9px] font-medium text-gray-500">{q.label}</span>
-                  </button>
-                ))}
+              <p className="text-[10px] text-gray-400 font-bold uppercase tracking-wider mb-2">Sleep Quality</p>
+              <div className="flex gap-1.5 justify-between">
+                {SLEEP_QUALITIES.map(q => {
+                  const isSelected = sleepQuality === q.value;
+                  return (
+                    <button
+                      key={q.value}
+                      onClick={() => setSleepQuality(q.value)}
+                      className={`flex-1 flex flex-col items-center gap-1 p-2 rounded-xl border transition-all ${
+                        isSelected 
+                          ? 'border-[#506072] bg-[#faf2ed] text-gray-800' 
+                          : 'border-[#e8e1dc]/60 bg-white text-gray-400 hover:bg-[#faf2ed]/30'
+                      }`}
+                    >
+                      <span className="text-lg">{q.emoji}</span>
+                      <span className="text-[8px] font-bold text-gray-500 uppercase tracking-wider">{q.label}</span>
+                    </button>
+                  );
+                })}
               </div>
             </div>
           </div>
 
           {/* Notes */}
-          <div className="mt-4">
-            <h4 className="text-sm font-bold text-gray-700 mb-2">Notes (optional)</h4>
+          <div className="mt-5 border-t border-[#e8e1dc] pt-4">
+            <h4 className="text-xs font-bold text-gray-700 mb-2">Notes & Thoughts</h4>
             <textarea
               value={notes}
               onChange={e => setNotes(e.target.value)}
               placeholder="How was your day? Any worries? Write it out..."
               rows={3}
-              className="w-full bg-gray-50 p-3.5 rounded-2xl border border-gray-100 text-sm focus:outline-none focus:border-violet-300 resize-none text-gray-700"
+              className="w-full bg-[#faf2ed] p-3 rounded-2xl border border-transparent focus:border-[#e8e1dc] text-xs font-medium focus:outline-none resize-none text-gray-700 leading-relaxed"
             />
           </div>
 
+          {/* Save Button */}
           <button
             onClick={handleSave}
             disabled={!selectedMood}
-            className={`w-full mt-4 py-4 rounded-2xl font-bold text-base shadow-md transition-all ${
-              saved ? 'bg-green-500 text-white' : selectedMood ? 'bg-gradient-to-r from-violet-400 to-purple-500 text-white' : 'bg-gray-100 text-gray-400'
+            className={`w-full mt-4 py-3.5 rounded-2xl font-bold text-xs uppercase tracking-widest shadow-sm transition-all ${
+              saved 
+                ? 'bg-[#556257] text-white' 
+                : selectedMood 
+                ? 'bg-[#506072] hover:bg-[#3d4a57] text-white' 
+                : 'bg-gray-100 text-gray-400 cursor-not-allowed'
             }`}
           >
-            {saved ? '✓ Saved!' : 'Save Journal Entry'}
+            {saved ? '✓ Saved Successfully' : 'Save Journal Entry'}
           </button>
         </div>
 
-        {/* Mood History */}
+        {/* Mood History Chart */}
         {last7Days.length > 0 && (
-          <div className="bg-white rounded-[28px] p-5 shadow-sm">
-            <h3 className="text-base font-bold text-gray-800 mb-4">📊 Mood This Week</h3>
+          <div className="bg-white rounded-3xl p-5 border border-[#e8e1dc] shadow-sm">
+            <h3 className="font-serif text-base font-bold text-gray-800 mb-4">Maternal Mood Tracker</h3>
 
-            {/* Emoji timeline */}
-            <div className="flex items-end gap-1.5 mb-4 h-14">
+            {/* Visual Bar Graph */}
+            <div className="flex items-end gap-2.5 mb-5 h-16 pt-2">
               {last7Days.map((log, i) => {
                 const height = (log.mood / 5) * 100;
-                const moodOption = MOOD_OPTIONS.find(m => m.value === log.mood);
                 return (
-                  <div key={i} className="flex-1 flex flex-col items-center gap-1">
+                  <div key={i} className="flex-1 flex flex-col items-center gap-1.5 h-full justify-end">
                     <div
-                      className={`w-full rounded-t-lg ${moodOption?.color.split(' ')[0] || 'bg-gray-100'}`}
+                      className="w-full rounded-t-md bg-[#9babc0] bg-opacity-70 border-t border-[#506072]"
                       style={{ height: `${height}%` }}
                     />
-                    <span className="text-[10px] text-gray-400">
+                    <span className="text-[9px] text-gray-400 font-bold uppercase tracking-wider">
                       {new Date(log.date).toLocaleDateString('en-IN', { weekday: 'short' }).slice(0, 2)}
                     </span>
                   </div>
@@ -193,40 +219,31 @@ export default function JournalScreen() {
               })}
             </div>
 
-            {/* Recent entries list */}
+            {/* Recent Logs list */}
             <div className="space-y-2">
-              {[...last7Days].reverse().slice(0, 5).map(log => (
-                <div key={log.id} className="flex items-center gap-3 p-3 bg-gray-50 rounded-2xl">
-                  <span className="text-xl">{log.moodEmoji}</span>
-                  <div className="flex-1">
-                    <p className="text-xs font-bold text-gray-700">
-                      {new Date(log.date).toLocaleDateString('en-IN', { weekday: 'long', day: 'numeric', month: 'short' })}
-                    </p>
-                    {log.sleepHours > 0 && (
-                      <p className="text-[11px] text-gray-400">
-                        <Moon size={10} className="inline mr-1" />{log.sleepHours}h sleep
+              {[...last7Days].reverse().slice(0, 4).map(log => (
+                <div key={log.id} className="flex items-center justify-between p-3.5 bg-[#faf2ed] rounded-2xl border border-[#e8e1dc]/60">
+                  <div className="flex items-center gap-3">
+                    <span className="text-xl">{log.moodEmoji}</span>
+                    <div>
+                      <p className="text-xs font-bold text-gray-700">
+                        {new Date(log.date).toLocaleDateString('en-IN', { weekday: 'long', day: 'numeric', month: 'short' })}
                       </p>
-                    )}
+                      {log.sleepHours > 0 && (
+                        <p className="text-[10px] text-gray-400 font-semibold mt-0.5">
+                          <Moon size={10} className="inline mr-1" />{log.sleepHours} hrs slept
+                        </p>
+                      )}
+                    </div>
                   </div>
                   {log.notes && (
-                    <p className="text-xs text-gray-400 max-w-[100px] truncate">{log.notes}</p>
+                    <p className="text-xs text-gray-400 max-w-[120px] truncate italic">"{log.notes}"</p>
                   )}
                 </div>
               ))}
             </div>
           </div>
         )}
-
-        {/* Breathing exercise CTA */}
-        <div className="bg-gradient-to-r from-blue-50 to-indigo-50 rounded-[28px] p-5 border border-blue-100">
-          <h3 className="text-sm font-bold text-blue-800 mb-1">😮‍💨 Feeling stressed or anxious?</h3>
-          <p className="text-blue-600 text-xs leading-relaxed mb-3">
-            Try a 4-7-8 breathing exercise. Inhale for 4 sec, hold for 7, exhale for 8. This calms your nervous system.
-          </p>
-          <div className="bg-white rounded-2xl p-3 text-center">
-            <p className="text-xs text-blue-600 font-medium">🌬️ Available in the Exercises section</p>
-          </div>
-        </div>
       </div>
     </div>
   );

@@ -18,7 +18,7 @@ const EXERCISES_DATA: Record<number, WorkoutItem[]> = {
       id: '1_1',
       name: 'Pelvic Tilts',
       durationSeconds: 60,
-      desc: 'Strengthens abdominal muscles, relieves backache, and improves flexibility.',
+      desc: 'Strengthens abdominal muscles, relieves backache, and improves pelvic floor flexibility.',
       steps: [
         'Lie flat on your back with knees bent and feet flat on the floor.',
         'Inhale, pressing your lower back into the floor.',
@@ -141,12 +141,8 @@ export default function ExercisesScreen({ onBack }: ExercisesScreenProps) {
   const [currentStepIndex, setCurrentStepIndex] = useState(0);
   const [ttsEnabled, setTtsEnabled] = useState(true);
 
-  // Breathing practice bubble state
-  const [breathingMode, setBreathingMode] = useState(false);
-
   const timerRef = useRef<NodeJS.Timeout | null>(null);
 
-  // Start workout timer
   const startWorkout = (item: WorkoutItem) => {
     setActiveWorkout(item);
     setTimeLeft(item.durationSeconds);
@@ -155,26 +151,23 @@ export default function ExercisesScreen({ onBack }: ExercisesScreenProps) {
     speakStep(item.steps[0]);
   };
 
-  // Speaks step out loud using browser TTS
   const speakStep = (text: string) => {
     if (!ttsEnabled) return;
     try {
       window.speechSynthesis.cancel();
       const utterance = new SpeechSynthesisUtterance(text);
-      utterance.rate = 0.9;
+      utterance.rate = 0.95;
       window.speechSynthesis.speak(utterance);
     } catch (e) {
       console.error('Speech synthesis error', e);
     }
   };
 
-  // Timer tick effect
   useEffect(() => {
     if (isTimerRunning && timeLeft > 0) {
       timerRef.current = setTimeout(() => {
         setTimeLeft(t => t - 1);
         
-        // Progress steps dynamically based on time left
         if (activeWorkout) {
           const totalSteps = activeWorkout.steps.length;
           const secondsPerStep = activeWorkout.durationSeconds / totalSteps;
@@ -211,61 +204,47 @@ export default function ExercisesScreen({ onBack }: ExercisesScreenProps) {
   };
 
   return (
-    <div className="flex flex-col h-full bg-[#FFF8FB]">
+    <div className="flex flex-col h-full bg-transparent">
       {/* Header */}
-      <div className="bg-gradient-to-br from-orange-400 to-[#F97316] px-5 pt-12 pb-6 text-white relative overflow-hidden">
-        <div className="absolute -top-10 -right-10 w-40 h-40 bg-white opacity-10 rounded-full" />
-        
-        <div className="flex items-center gap-3 relative z-10">
-          <button onClick={onBack} className="text-white opacity-85">
-            <ChevronLeft size={26} />
-          </button>
-          <div>
-            <h1 className="text-2xl font-black">🤸 Safe Workouts</h1>
-            <p className="text-orange-100 text-sm">Trimester-specific exercises</p>
+      <div className="bg-[#f4ede7] rounded-3xl p-6 border border-[#e8e1dc] shadow-sm relative overflow-hidden mb-6">
+        <div className="flex items-center justify-between">
+          <div className="flex items-center gap-3">
+            <button 
+              onClick={onBack} 
+              className="w-8 h-8 rounded-full bg-white/80 hover:bg-white flex items-center justify-center text-[#506072] border border-[#e8e1dc] shadow-sm transition-transform active:scale-95"
+            >
+              <ChevronLeft size={16} />
+            </button>
+            <div>
+              <h1 className="font-serif text-2xl font-bold text-[#1e1b18] mb-1">🧘 Safe Workouts</h1>
+              <p className="text-gray-500 text-xs font-semibold">Trimester-specific pregnancy exercises</p>
+            </div>
           </div>
-          <div className="ml-auto bg-white bg-opacity-20 px-3 py-1.5 rounded-full flex items-center gap-1.5 text-xs font-bold">
-            <span>🔥 {exerciseStreak} Days</span>
+          <div className="bg-[#d8e6d8] px-3.5 py-1.5 rounded-full border border-[#bccabd]/40 text-xs font-bold text-[#3d4a40] uppercase tracking-wider">
+            🔥 {exerciseStreak} Days Streak
           </div>
         </div>
       </div>
 
-      <div className="flex-1 overflow-y-auto p-5 space-y-4">
-        {/* Breathing Exercise CTA */}
-        <button
-          onClick={() => setBreathingMode(true)}
-          className="w-full bg-gradient-to-r from-blue-400 to-indigo-500 text-white rounded-[24px] p-4 flex items-center justify-between shadow-md text-left active:scale-98 transition-transform"
-        >
-          <div className="flex items-center gap-3">
-            <div className="w-10 h-10 bg-white bg-opacity-20 rounded-xl flex items-center justify-center text-xl">
-              🌬️
-            </div>
-            <div>
-              <p className="font-bold text-sm">Breathing Exercise</p>
-              <p className="text-[11px] text-blue-100">Simple 4-7-8 relaxing breathing</p>
-            </div>
-          </div>
-          <ChevronLeft size={16} className="rotate-180 text-white opacity-60" />
-        </button>
-
+      <div className="flex-1 overflow-y-auto space-y-5 pb-12">
         {/* Disclaimer */}
-        <div className="bg-blue-50 p-4 rounded-2xl flex items-start gap-3 border border-blue-100">
-          <Info size={16} className="text-blue-500 flex-shrink-0 mt-0.5" />
-          <p className="text-blue-700 text-[11px] leading-relaxed">
-            {i18n.t('consult_doctor') || 'Always consult your doctor before starting any new exercise. Stop immediately if you feel pain, lightheadedness, or shortness of breath.'}
+        <div className="bg-[#faf2ed] p-4 rounded-2xl border border-[#e8e1dc] flex items-start gap-3">
+          <Info size={16} className="text-[#506072] flex-shrink-0 mt-0.5" />
+          <p className="text-gray-500 text-xs font-medium leading-relaxed">
+            {i18n.t('consult_doctor') || 'Always consult your physician before starting any exercise. Stop immediately if you experience dizziness, back pain, or shortness of breath.'}
           </p>
         </div>
 
         {/* Trimester Tabs */}
-        <div className="flex gap-2">
+        <div className="flex bg-[#faf2ed] rounded-2xl p-1.5 border border-[#e8e1dc]">
           {[1, 2, 3].map(t => (
             <button
               key={t}
               onClick={() => setActiveTrimester(t)}
-              className={`flex-1 py-3 rounded-2xl font-bold border transition-all text-sm ${
+              className={`flex-1 py-2.5 rounded-xl text-xs font-bold transition-all ${
                 activeTrimester === t
-                  ? 'bg-orange-50 border-orange-200 text-orange-600 shadow-sm'
-                  : 'bg-white border-gray-100 text-gray-400'
+                  ? 'bg-[#506072] text-white shadow-sm'
+                  : 'text-gray-500 hover:text-gray-800'
               }`}
             >
               Trimester {t}
@@ -274,155 +253,107 @@ export default function ExercisesScreen({ onBack }: ExercisesScreenProps) {
         </div>
 
         {/* Workout list */}
-        <div className="space-y-3">
+        <div className="space-y-3.5">
           {EXERCISES_DATA[activeTrimester].map(item => (
             <motion.div
               key={item.id}
               initial={{ opacity: 0, y: 8 }}
               animate={{ opacity: 1, y: 0 }}
-              className="bg-white rounded-[26px] p-5 shadow-sm"
+              className="bg-white rounded-3xl p-5 border border-[#e8e1dc] shadow-sm"
             >
               <div className="flex justify-between items-start gap-4 mb-2">
                 <div>
-                  <h3 className="font-bold text-gray-800 text-base">{item.name}</h3>
-                  <span className="badge badge-amber text-[10px] mt-1">
+                  <h3 className="font-serif text-base font-bold text-gray-800">{item.name}</h3>
+                  <span className="inline-block mt-1 bg-[#faf2ed] border border-[#e8e1dc]/80 text-[#506072] text-[10px] font-bold px-2.5 py-0.5 rounded-full uppercase tracking-wider">
                     ⏱️ {Math.floor(item.durationSeconds / 60)} min {item.durationSeconds % 60 > 0 ? `${item.durationSeconds % 60}s` : ''}
                   </span>
                 </div>
                 <button
                   onClick={() => startWorkout(item)}
-                  className="w-10 h-10 bg-orange-100 rounded-full flex items-center justify-center text-orange-600 hover:bg-orange-200 transition-colors"
+                  className="w-10 h-10 bg-[#faf2ed] hover:bg-[#f4ede7] border border-[#e8e1dc] rounded-full flex items-center justify-center text-[#506072] shadow-sm transition-transform active:scale-95"
                 >
-                  <Play size={18} fill="currentColor" />
+                  <Play size={16} fill="currentColor" />
                 </button>
               </div>
 
-              <p className="text-gray-500 text-xs leading-relaxed mb-4">{item.desc}</p>
+              <p className="text-gray-500 text-xs font-semibold leading-relaxed mb-4">{item.desc}</p>
 
               <button
                 onClick={() => { markExerciseDone(); alert("Streak updated! 🔥"); }}
-                className="w-full py-2.5 rounded-xl border border-green-100 bg-green-50 text-green-700 font-bold text-xs flex items-center justify-center gap-1.5 active:scale-95 transition-transform"
+                className="w-full py-2.5 rounded-xl border border-[#bccabd] bg-[#d8e6d8] text-[#3d4a40] font-bold text-[10px] uppercase tracking-wider flex items-center justify-center gap-1.5 active:scale-99 transition-transform"
               >
                 <CheckCircle size={14} />
-                Mark as Done
+                Mark as Completed
               </button>
             </motion.div>
           ))}
         </div>
       </div>
 
-      {/* Workout overlay/modal */}
+      {/* Active Workout Timer Overlay */}
       <AnimatePresence>
         {activeWorkout && (
           <motion.div
             initial={{ opacity: 0 }}
             animate={{ opacity: 1 }}
             exit={{ opacity: 0 }}
-            className="fixed inset-0 bg-black bg-opacity-70 z-50 flex items-center justify-center p-6"
+            className="fixed inset-0 bg-[#fff8f3]/95 backdrop-blur-md z-50 flex items-center justify-center p-6"
           >
             <motion.div
               initial={{ scale: 0.9, y: 20 }}
               animate={{ scale: 1, y: 0 }}
               exit={{ scale: 0.9, y: 20 }}
-              className="bg-white rounded-[32px] w-full max-w-sm p-6 overflow-hidden relative shadow-2xl flex flex-col items-center"
+              className="bg-white rounded-3xl w-full max-w-sm p-6 border border-[#e8e1dc] relative shadow-xl flex flex-col items-center"
             >
-              {/* TTS indicator */}
+              {/* Voice toggle */}
               <button
                 onClick={() => setTtsEnabled(!ttsEnabled)}
-                className={`absolute top-4 left-4 p-2 rounded-full ${
-                  ttsEnabled ? 'bg-orange-100 text-orange-600' : 'bg-gray-100 text-gray-400'
+                className={`absolute top-5 left-5 p-2 rounded-xl border transition-all ${
+                  ttsEnabled ? 'bg-[#faf2ed] border-[#506072] text-[#506072]' : 'bg-white border-gray-200 text-gray-400'
                 }`}
               >
                 <Volume2 size={16} />
               </button>
 
-              <button onClick={handleStop} className="absolute top-4 right-4 text-gray-400 p-2">
-                ✕
+              <button onClick={handleStop} className="absolute top-5 right-5 text-gray-400 p-2 text-sm font-bold">
+                ✕ Close
               </button>
 
-              <p className="text-xs text-orange-500 font-bold uppercase tracking-wider mb-1 mt-4">
-                Workout in progress
+              <p className="text-[10px] text-gray-400 font-bold uppercase tracking-wider mb-1.5 mt-8">
+                Workout Session active
               </p>
-              <h2 className="text-xl font-black text-gray-800 mb-6 text-center">{activeWorkout.name}</h2>
+              <h2 className="font-serif text-xl font-bold text-gray-800 mb-6 text-center">{activeWorkout.name}</h2>
 
-              {/* Progress countdown */}
-              <div className="w-36 h-36 rounded-full border-8 border-orange-50 flex flex-col items-center justify-center mb-6 relative">
-                <span className="text-4xl font-black text-orange-600">{timeLeft}</span>
-                <span className="text-[10px] text-gray-400 font-bold uppercase mt-1">Seconds</span>
+              {/* Progress Count ring */}
+              <div className="w-36 h-36 rounded-full bg-[#faf2ed] border-4 border-[#e8e1dc] flex flex-col items-center justify-center mb-6 relative">
+                <span className="font-serif text-4xl font-black text-[#506072]">{timeLeft}</span>
+                <span className="text-[9px] text-gray-400 font-bold uppercase mt-1">Seconds</span>
               </div>
 
-              {/* Step indicator */}
-              <div className="bg-gray-50 rounded-2xl p-4 w-full text-center mb-6 min-h-[96px] flex items-center justify-center">
+              {/* Instructions steps card */}
+              <div className="bg-[#faf2ed] border border-[#e8e1dc]/80 rounded-2xl p-4 w-full text-center mb-6 min-h-[96px] flex items-center justify-center">
                 <p className="text-gray-700 font-semibold text-xs leading-relaxed">
                   {activeWorkout.steps[currentStepIndex]}
                 </p>
               </div>
 
-              {/* Workout controls */}
-              <div className="flex gap-4 w-full">
+              {/* Controls */}
+              <div className="flex gap-3 w-full">
                 <button
                   onClick={handlePause}
-                  className="flex-1 py-3.5 rounded-xl border border-gray-200 text-gray-600 font-bold text-sm flex items-center justify-center gap-1.5"
+                  className="flex-1 py-3.5 rounded-xl border border-[#e8e1dc] text-[#506072] font-bold text-xs uppercase tracking-wider flex items-center justify-center gap-1.5"
                 >
-                  {isTimerRunning ? <Pause size={16} /> : <Play size={16} />}
+                  {isTimerRunning ? <Pause size={14} /> : <Play size={14} />}
                   {isTimerRunning ? 'Pause' : 'Resume'}
                 </button>
                 <button
                   onClick={handleStop}
-                  className="flex-1 py-3.5 rounded-xl bg-red-500 text-white font-bold text-sm flex items-center justify-center gap-1.5"
+                  className="flex-1 py-3.5 rounded-xl bg-[#ba1a1a] hover:bg-[#93000a] text-white font-bold text-xs uppercase tracking-wider flex items-center justify-center"
                 >
-                  Stop
+                  Stop Exercise
                 </button>
               </div>
             </motion.div>
-          </motion.div>
-        )}
-      </AnimatePresence>
-
-      {/* Breathing Bubble modal */}
-      <AnimatePresence>
-        {breathingMode && (
-          <motion.div
-            initial={{ opacity: 0 }}
-            animate={{ opacity: 1 }}
-            exit={{ opacity: 0 }}
-            className="fixed inset-0 bg-indigo-950 bg-opacity-95 z-50 flex items-center justify-center p-6"
-          >
-            <div className="w-full max-w-sm flex flex-col items-center justify-center relative">
-              <button
-                onClick={() => setBreathingMode(false)}
-                className="absolute top-0 right-4 text-white opacity-60 text-xl"
-              >
-                ✕
-              </button>
-
-              <h2 className="text-white text-xl font-bold mb-12 flex items-center gap-2">
-                <Wind size={20} className="text-blue-300" /> Calm Breathing
-              </h2>
-
-              {/* Reused EmergencyScreen Breathing Module */}
-              <div className="bg-white bg-opacity-5 rounded-[32px] p-6 w-full flex flex-col items-center border border-white border-opacity-10">
-                <p className="text-blue-100 text-xs text-center leading-relaxed mb-4">
-                  4-7-8 relaxing breathing exercises to relieve maternal stress.
-                </p>
-
-                {/* Let's redirect them to our EmergencyScreen breathing exercise by prompting them */}
-                <p className="text-center text-white text-sm font-semibold mb-6">
-                  Ready to start a calm breathing session?
-                </p>
-
-                <button
-                  onClick={() => {
-                    setBreathingMode(false);
-                    onBack(); // Go to dashboard, then open emergency
-                    // Wait, let's just implement the full breathing bubble inside here as well so they don't have to navigate!
-                  }}
-                  className="w-full bg-gradient-to-r from-blue-400 to-indigo-500 text-white py-3.5 rounded-2xl font-bold shadow-lg"
-                >
-                  Start Relaxing breathing 🌬️
-                </button>
-              </div>
-            </div>
           </motion.div>
         )}
       </AnimatePresence>
