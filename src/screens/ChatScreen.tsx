@@ -1,6 +1,6 @@
 import React, { useState, useEffect, useRef } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
-import { Send, Mic, Volume2, VolumeX, AlertTriangle, Sparkles } from 'lucide-react';
+import { Send, Mic, Volume2, VolumeX, AlertTriangle, Sparkles, Smile, Bot } from 'lucide-react';
 import { callGroq } from '../services/groq';
 import { useAppStore } from '../store/useAppStore';
 
@@ -78,62 +78,68 @@ export default function ChatScreen() {
   };
 
   const isWarning = (t: string) =>
-    ['doctor immediately','emergency','danger sign','panic'].some(k => t.toLowerCase().includes(k));
+    ['doctor immediately','emergency','danger sign','panic','bleeding','severe pain','high fever'].some(k => t.toLowerCase().includes(k));
 
   return (
-    <div className="flex flex-col h-full" style={{ background: 'var(--bg)' }}>
-      {/* ── Header ── */}
-      <header className="flex items-center gap-3 px-5 py-4 bg-white/70 backdrop-blur-md border-b border-[#e8e1dc]">
+    <div className="flex flex-col h-[70vh] bg-transparent">
+      
+      {/* Companion Header */}
+      <header className="flex items-center gap-4 px-5 py-4 bg-[#FFFDFB]/70 border-b border-[#FFE7EC] rounded-t-[32px]">
         <div className="relative">
-          <div className="absolute inset-0 bg-[#9babc0] rounded-full blur-sm opacity-40" />
-          <div className="relative w-11 h-11 rounded-full bg-gradient-to-br from-[#506072] to-[#9babc0] flex items-center justify-center shadow-sm">
-            <span className="text-white text-lg">🤖</span>
+          <div className="absolute inset-0 bg-[#F58FA6]/30 rounded-full blur-sm" />
+          <div className="relative w-11 h-11 rounded-full bg-gradient-to-br from-[#2D2A32] to-[#77738A] flex items-center justify-center shadow-xs">
+            <span className="text-white text-lg select-none">🤖</span>
           </div>
-          <div className="absolute bottom-0 right-0 w-3 h-3 bg-[#556257] rounded-full border-2 border-white" />
+          <div className="absolute bottom-0 right-0 w-3 h-3 bg-[#8BCF9D] rounded-full border-2 border-white" />
         </div>
         <div>
-          <h2 className="font-serif font-bold text-[#1e1b18] text-sm">Nurture Calm AI</h2>
-          <p className="text-[10px] text-[#556257] font-bold uppercase tracking-wider">Compassionate Companion</p>
-        </div>
-        <div className="ml-auto">
-          <Sparkles size={16} className="text-[#9babc0]" />
+          <h2 className="font-serif font-bold text-[#2D2A32] text-sm flex items-center gap-1.5">
+            Nurture Calm AI
+            <Sparkles size={12} className="text-[#F58FA6] animate-pulse" />
+          </h2>
+          <p className="text-[9px] text-[#8BCF9D] font-extrabold uppercase tracking-widest">Compassionate Companion</p>
         </div>
       </header>
 
-      {/* ── Messages ── */}
-      <div className="flex-1 overflow-y-auto px-4 py-5 space-y-4">
+      {/* Messages Scroll Area */}
+      <div className="flex-1 overflow-y-auto px-5 py-6 space-y-4 bg-white/30 backdrop-blur-md border-x border-[#FFE7EC]">
         {messages.map((msg, i) => {
-          const warn = msg.role === 'ai' && isWarning(msg.text);
+          const isAI = msg.role === 'ai';
+          const warn = isAI && isWarning(msg.text);
           return (
             <motion.div
               key={i}
-              initial={{ opacity: 0, y: 10 }}
+              initial={{ opacity: 0, y: 12 }}
               animate={{ opacity: 1,  y: 0  }}
-              transition={{ duration: 0.25 }}
-              className={`flex ${msg.role === 'user' ? 'justify-end' : 'justify-start'}`}
+              className={`flex ${isAI ? 'justify-start' : 'justify-end'}`}
             >
               <div
-                className={`max-w-[86%] px-4 py-3.5 shadow-sm text-sm leading-relaxed font-medium whitespace-pre-wrap ${
-                  msg.role === 'user'
-                    ? 'bg-[#506072] text-white rounded-3xl rounded-tr-lg'
+                className={`max-w-[85%] px-5 py-4 shadow-xs text-xs font-semibold leading-relaxed whitespace-pre-wrap ${
+                  !isAI
+                    ? 'bg-[#2D2A32] text-white rounded-3xl rounded-tr-sm'
                     : warn
-                    ? 'bg-[#ffdad6] border border-[#ba1a1a]/20 text-[#1e1b18] rounded-3xl rounded-tl-lg'
-                    : 'bg-white border border-[#e8e1dc] text-[#1e1b18] rounded-3xl rounded-tl-lg'
+                    ? 'bg-[#FFEBEB] border border-[#FF7B7B]/20 text-[#2D2A32] rounded-3xl rounded-tl-sm'
+                    : 'bg-[#FFFDFB] border border-[#FFE7EC] text-[#2D2A32] rounded-3xl rounded-tl-sm'
                 }`}
               >
                 {warn && (
-                  <div className="flex items-center gap-1.5 text-[#ba1a1a] font-bold text-xs mb-2">
+                  <div className="flex items-center gap-2 text-[#FF7B7B] font-extrabold text-[10px] uppercase tracking-wider mb-2">
                     <AlertTriangle size={13} />
-                    <span>Potential warning detected</span>
+                    <span>Maternal Advisory Notice</span>
                   </div>
                 )}
+                
                 {msg.text}
-                {msg.role === 'ai' && (
-                  <div className="flex items-center gap-2 mt-2.5">
-                    <button onClick={() => toggleSpeech(msg.text)} className="text-[#9babc0] hover:text-[#506072] transition-colors">
-                      {speaking ? <VolumeX size={14} /> : <Volume2 size={14} />}
+
+                {isAI && (
+                  <div className="flex items-center gap-3 mt-3 pt-2 border-t border-[#FFE7EC]/45">
+                    <button 
+                      onClick={() => toggleSpeech(msg.text)} 
+                      className={`flex items-center justify-center p-1 rounded-md transition-colors ${speaking ? 'text-[#F58FA6] bg-[#FFE7EC]' : 'text-[#77738A] hover:text-[#2D2A32]'}`}
+                    >
+                      {speaking ? <VolumeX size={13} /> : <Volume2 size={13} />}
                     </button>
-                    <span className="label-xs text-[#74777d]" style={{ textTransform: 'none', fontSize: '10px' }}>AI Companion</span>
+                    <span className="text-[8px] font-extrabold tracking-widest text-[#77738A] uppercase">AI Assistant</span>
                   </div>
                 )}
               </div>
@@ -143,10 +149,14 @@ export default function ChatScreen() {
 
         {loading && (
           <div className="flex justify-start">
-            <div className="bg-white border border-[#e8e1dc] px-5 py-4 rounded-3xl rounded-tl-lg shadow-sm">
-              <div className="flex space-x-1.5">
-                {[0, 0.18, 0.36].map((d, i) => (
-                  <div key={i} className="w-2 h-2 bg-[#9babc0] rounded-full animate-bounce" style={{ animationDelay: `${d}s` }} />
+            <div className="bg-[#FFFDFB] border border-[#FFE7EC] px-5 py-4 rounded-3xl rounded-tl-sm shadow-xs flex items-center gap-2">
+              <div className="flex space-x-1.5 items-center justify-center">
+                {[0, 0.15, 0.3].map((d, i) => (
+                  <div 
+                    key={i} 
+                    className="w-2.5 h-2.5 bg-[#F58FA6] rounded-full animate-bounce" 
+                    style={{ animationDelay: `${d}s`, animationDuration: '0.9s' }} 
+                  />
                 ))}
               </div>
             </div>
@@ -155,18 +165,18 @@ export default function ChatScreen() {
         <div ref={bottomRef} />
       </div>
 
-      {/* ── Suggestion Chips ── */}
+      {/* Suggestion Chips */}
       {messages.length === 1 && (
-        <div className="px-4 pb-3">
-          <p className="label-xs text-[#74777d] mb-2.5 flex items-center gap-1.5">
-            <Sparkles size={11} className="text-[#9babc0]" /> Suggested questions
+        <div className="px-5 py-3.5 bg-white/40 border-x border-[#FFE7EC] overflow-x-auto whitespace-nowrap">
+          <p className="label-xs mb-2 flex items-center gap-1.5">
+            <Sparkles size={11} className="text-[#F58FA6]" /> Suggested Questions
           </p>
-          <div className="flex flex-wrap gap-2">
+          <div className="flex gap-2.5">
             {CHIPS.map((c, i) => (
               <button
                 key={i}
                 onClick={() => send(c)}
-                className="bg-white border border-[#c4c6cc] hover:border-[#506072] hover:bg-[#f4ede7] text-[#506072] text-xs font-semibold px-3.5 py-2 rounded-full transition-all shadow-sm"
+                className="bg-[#FFFDFB] hover:bg-[#FFF8F7] border border-[#FFE7EC] text-[#2D2A32] text-[10px] font-extrabold uppercase tracking-wider px-4 py-2.5 rounded-full transition-all shadow-xs shrink-0"
               >
                 {c}
               </button>
@@ -175,24 +185,27 @@ export default function ChatScreen() {
         </div>
       )}
 
-      {/* ── Input Bar ── */}
-      <div className="px-4 py-3 bg-white/80 backdrop-blur-md border-t border-[#e8e1dc] flex items-end gap-2.5">
+      {/* Input Action Panel */}
+      <div className="px-5 py-4 bg-[#FFFDFB]/70 border-t border-[#FFE7EC] rounded-b-[32px] flex items-end gap-3.5">
         <button
           onClick={startListen}
-          className={`p-3 rounded-full transition-all flex-shrink-0 ${
+          className={`p-3.5 rounded-full transition-all duration-300 flex-shrink-0 relative ${
             listening
-              ? 'bg-[#ffdad6] text-[#ba1a1a] animate-pulse'
-              : 'bg-[#f4ede7] text-[#506072] hover:bg-[#e8e1dc]'
+              ? 'bg-[#FFEBEB] text-[#FF7B7B]'
+              : 'bg-[#FFE7EC] text-[#2D2A32] hover:bg-[#FFE7EC]/80'
           }`}
         >
-          <Mic size={18} />
+          {listening && (
+            <div className="absolute inset-0 bg-[#FF7B7B]/20 rounded-full animate-pulse-ring" />
+          )}
+          <Mic size={16} className="relative z-10" />
         </button>
 
         <textarea
           rows={1}
-          className="flex-1 bg-[#f4ede7] border border-transparent focus:border-[#c4c6cc] px-4 py-2.5 rounded-2xl text-sm font-medium text-[#1e1b18] resize-none transition-colors"
-          style={{ maxHeight: 100, lineHeight: '1.5' }}
-          placeholder="Ask your AI companion…"
+          className="flex-1 px-4 py-3.5 bg-[#FFF8F7] rounded-2xl text-xs font-semibold leading-relaxed text-[#2D2A32] resize-none focus:bg-[#FFFDFB]"
+          style={{ maxHeight: 80 }}
+          placeholder="Ask your AI Didi companion..."
           value={input}
           onChange={e => setInput(e.target.value)}
           onKeyDown={e => { if (e.key === 'Enter' && !e.shiftKey) { e.preventDefault(); send(); } }}
@@ -201,11 +214,12 @@ export default function ChatScreen() {
         <button
           onClick={() => send()}
           disabled={!input.trim() || loading}
-          className="p-3 bg-[#506072] text-white rounded-full disabled:opacity-40 hover:bg-[#3d4a57] active:scale-95 transition-all flex-shrink-0 shadow-sm"
+          className="p-3.5 bg-[#2D2A32] text-white rounded-full disabled:opacity-35 hover:bg-[#2D2A32]/90 active:scale-95 transition-all flex-shrink-0 shadow-xs"
         >
-          <Send size={18} />
+          <Send size={16} />
         </button>
       </div>
+
     </div>
   );
 }

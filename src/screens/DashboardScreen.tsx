@@ -1,7 +1,8 @@
-import React, { useEffect, useState } from 'react';
+import React, { useEffect, useState, useRef } from 'react';
 import { useAppStore } from '../store/useAppStore';
 import { getWeekData, getWeeksFromDueDate, getDaysLeft, getTrimester } from '../data/babyData';
 import { motion, AnimatePresence } from 'framer-motion';
+import { callGroq } from '../services/groq';
 import { 
   Bell, 
   User, 
@@ -11,49 +12,60 @@ import {
   MessageCircle, 
   Volume2, 
   VolumeX, 
-  Droplets,
-  Activity,
   Heart,
   ChevronRight,
   TrendingUp,
-  Award
+  Activity,
+  Award,
+  Calendar,
+  Flame,
+  Lightbulb,
+  Compass,
+  Mic,
+  FileText,
+  HelpCircle,
+  Droplets,
+  Moon,
+  Baby,
+  Smile
 } from 'lucide-react';
 
 interface DashboardScreenProps {
   onNavigate: (screen: string) => void;
 }
 
-const MOODS = [
-  { id: 'joyful', label: 'Joyful', icon: '😊', value: 5, color: 'hover:bg-[#d4e4fa] hover:text-[#0c1d2d]' },
-  { id: 'calm', label: 'Calm', icon: '🥰', value: 4, color: 'hover:bg-[#d8e6d8] hover:text-[#131e16]' },
-  { id: 'tired', label: 'Tired', icon: '😴', value: 3, color: 'hover:bg-[#ebdaf4] hover:text-[#21172a]' },
-  { id: 'anxious', label: 'Anxious', icon: '🤢', value: 2, color: 'hover:bg-[#ffdad6] hover:text-[#93000a]' },
+const MOODS_EXPANDED = [
+  { id: 'happy', label: 'Happy', emoji: '😊', value: 5, color: '#F58FA6' },
+  { id: 'calm', label: 'Calm', emoji: '😌', value: 4, color: '#8BCF9D' },
+  { id: 'tired', label: 'Tired', emoji: '😴', value: 3, color: '#F8B56C' },
+  { id: 'emotional', label: 'Emotional', emoji: '😢', value: 3, color: '#8E7D9E' },
+  { id: 'nauseous', label: 'Nauseous', emoji: '😖', value: 2, color: '#FF7B7B' },
+  { id: 'excited', label: 'Excited', emoji: '😍', value: 5, color: '#F58FA6' },
 ];
 
 export default function DashboardScreen({ onNavigate }: DashboardScreenProps) {
   const {
     profile,
-    dailyTasks,
-    initDailyTasks,
-    toggleDailyTask,
     addMoodLog,
     getTodayMood,
     getTodayWater,
     setWaterGlasses,
-    markExerciseDone,
+    healthReadings,
+    addHealthReading,
+    appointments,
+    exerciseStreak
   } = useAppStore();
 
   const [activeMood, setActiveMood] = useState<string | null>(null);
-  const [isPlayingAudio, setIsPlayingAudio] = useState(false);
-  const audioRef = React.useRef<HTMLAudioElement | null>(null);
+  const [aiMotivation, setAiMotivation] = useState<string>('');
+  const [loadingAi, setLoadingAi] = useState(false);
+  const [kickCount, setKickCount] = useState(0);
+  const [heartRate, setHeartRate] = useState(72);
+  const [latestWeight, setLatestWeight] = useState(64.5);
 
-  useEffect(() => {
-    initDailyTasks();
-  }, []);
-
-  const name = profile.name || 'Elena';
-  const week = getWeeksFromDueDate(profile.dueDate) || 24;
-  const daysLeft = getDaysLeft(profile.dueDate) || 112;
+  const name = profile.name || 'Adhi';
+  const week = getWeeksFromDueDate(profile.dueDate) || 28; // Default 28 weeks as requested
+  const daysLeft = getDaysLeft(profile.dueDate) || 84;
   const trimester = getTrimester(week);
   const weekData = getWeekData(week);
   const today = new Date().toISOString().split('T')[0];
@@ -64,259 +76,378 @@ export default function DashboardScreen({ onNavigate }: DashboardScreenProps) {
   // Percentage complete (out of 40 weeks)
   const progressPercent = Math.min(100, Math.max(0, (week / 40) * 100));
 
-  const selectMoodLocal = (moodId: string, val: number) => {
+  // Circular progress calculations
+  const radius = 45;
+  const circumference = 2 * Math.PI * radius;
+  const strokeDashoffset = circumference - (progressPercent / 100) * circumference;
+
+  const selectMoodLocal = async (moodId: string, val: number, emoji: string) => {
     setActiveMood(moodId);
     addMoodLog({
       id: Date.now().toString(),
       date: today,
       mood: val as any,
-      moodEmoji: MOODS.find(m => m.id === moodId)?.icon || '😊',
+      moodEmoji: emoji,
       sleepHours: todayMood?.sleepHours ?? 8,
       sleepQuality: todayMood?.sleepQuality ?? 4,
-      notes: 'Logged from Nurture Calm Dashboard',
+      notes: `Mood check-in: ${moodId}`,
       timestamp: Date.now(),
     });
+
+    setLoadingAi(true);
+    const prompt = `I am feeling ${moodId} (${emoji}) today in week ${week} of my pregnancy. Please give me a warm, positive, short motivational sentence.`;
+    const response = await callGroq(prompt, profile.language, `Maternal Name: ${name}`);
+    setAiMotivation(response.replace(/\*Disclaimer:.*\*/gi, '')); // remove medical disclaimer for casual check-in
+    setLoadingAi(false);
   };
 
-  const handlePlayMeditation = () => {
-    if (isPlayingAudio) {
-      if (audioRef.current) {
-        audioRef.current.pause();
-      }
-      setIsPlayingAudio(false);
-    } else {
-      // Gentle meditation frequency hum (using browser speech or a comforting sound)
-      if (!audioRef.current) {
-        // Create a relaxing sine wave generator using Web Audio API! (Super Premium!)
-        try {
-          const AudioContext = window.AudioContext || (window as any).webkitAudioContext;
-          const ctx = new AudioContext();
-          const osc = ctx.createOscillator();
-          const gain = ctx.createGain();
-          
-          osc.type = 'sine';
-          osc.frequency.setValueAtTime(136.1, ctx.currentTime); // OM/Calm frequency
-          
-          gain.gain.setValueAtTime(0.15, ctx.currentTime);
-          gain.gain.exponentialRampToValueAtTime(0.01, ctx.currentTime + 30); // decay over 30s
-          
-          osc.connect(gain);
-          gain.connect(ctx.destination);
-          
-          osc.start();
-          // @ts-ignore
-          audioRef.current = { pause: () => osc.stop() };
-        } catch (e) {
-          console.error(e);
-        }
-      }
-      setIsPlayingAudio(true);
-      // Automatically stop after 30s
-      setTimeout(() => setIsPlayingAudio(false), 30000);
-    }
+  const handleAddKick = () => {
+    setKickCount(c => c + 1);
+    // add small animation feedback
   };
+
+  // Vitals logic
+  const systolicBP = healthReadings.find(r => r.type === 'bp_systolic')?.value ?? 120;
+  const diastolicBP = healthReadings.find(r => r.type === 'bp_diastolic')?.value ?? 80;
 
   return (
-    <div className="space-y-6 pb-20">
-      {/* Floating Header */}
-      <header className="flex justify-between items-center py-2 bg-transparent">
-        <h1 className="font-serif text-2xl font-bold text-[#506072]">Nurture Calm</h1>
-        <div className="flex items-center gap-3">
-          <button 
-            onClick={() => onNavigate('settings')} 
-            className="w-10 h-10 bg-white/70 backdrop-blur-md rounded-full flex items-center justify-center text-[#506072] border border-[#e8e1dc] soft-shadow hover:scale-105 transition-all"
+    <div className="space-y-8 pb-16">
+      
+      {/* ── TOP GREETING CARD ── */}
+      <header className="relative bg-white/40 border border-[#FFE7EC] rounded-[32px] p-6 shadow-sm overflow-hidden flex flex-col md:flex-row justify-between items-center gap-6">
+        <div className="space-y-2 text-left z-10">
+          <h1 className="font-serif text-3xl font-bold text-[#2D2A32] flex items-center gap-2">
+            🌸 Good Morning, {name}
+          </h1>
+          <p className="text-sm font-semibold text-[#77738A] leading-relaxed max-w-md">
+            Take a slow breath. You and your little one are doing beautifully today.
+          </p>
+        </div>
+
+        {/* Animated Sunrise illustration */}
+        <div className="relative w-36 h-24 flex items-center justify-center overflow-hidden shrink-0 select-none">
+          <motion.div 
+            className="absolute bottom-0 w-24 h-24 bg-gradient-to-t from-[#F8B56C] to-[#F58FA6] rounded-full blur-xs"
+            animate={{ y: [20, 0, 20] }}
+            transition={{ repeat: Infinity, duration: 8, ease: "easeInOut" }}
+          />
+          <div className="absolute bottom-0 w-full h-2.5 bg-white/60 border-t border-[#FFE7EC] rounded-t-full backdrop-blur-md" />
+          {/* Clouds */}
+          <motion.span 
+            className="absolute text-xl top-4 left-2 opacity-80"
+            animate={{ x: [-10, 10, -10] }}
+            transition={{ repeat: Infinity, duration: 6, ease: "easeInOut" }}
           >
-            <span className="material-symbols-outlined text-[22px]" data-icon="notifications">notifications</span>
-          </button>
-          <button 
-            onClick={() => onNavigate('settings')} 
-            className="w-10 h-10 bg-white/70 backdrop-blur-md rounded-full flex items-center justify-center text-[#506072] border border-[#e8e1dc] soft-shadow hover:scale-105 transition-all"
+            ☁️
+          </motion.span>
+          <motion.span 
+            className="absolute text-xl top-6 right-2 opacity-80"
+            animate={{ x: [10, -10, 10] }}
+            transition={{ repeat: Infinity, duration: 7, ease: "easeInOut" }}
           >
-            <span className="material-symbols-outlined text-[22px]" data-icon="account_circle">account_circle</span>
-          </button>
+            ☁️
+          </motion.span>
         </div>
       </header>
 
-      {/* Greeting Section */}
-      <section className="space-y-1">
-        <h2 className="font-serif text-3xl font-bold text-[#1e1b18]">Good morning, {name}</h2>
-        <p className="text-gray-500 text-sm font-medium">Take a deep breath. You're doing beautifully.</p>
-      </section>
-
-      {/* Pregnancy Progress Card */}
-      <section className="relative overflow-hidden bg-[#f4ede7] rounded-3xl p-6 soft-shadow border border-[#e8e1dc] bg-opacity-70 backdrop-blur-md">
-        <div className="flex flex-col md:flex-row gap-6 items-center">
-          <div className="w-full md:w-1/2 space-y-4">
-            <div className="space-y-1">
-              <p className="text-xs font-bold text-[#506072] uppercase tracking-widest">Week {week}</p>
-              <h3 className="font-serif text-2xl font-bold text-[#1e1b18]">Your baby is the size of a {weekData.size} {weekData.emoji}</h3>
-              <p className="text-gray-500 text-xs font-medium leading-relaxed mt-1">
-                {weekData.milestone || 'Your little one is developing their sleep-wake cycles and starting to grow real hair.'}
-              </p>
+      {/* ── TWO-COLUMN HERO BENTO GRID ── */}
+      <div className="grid grid-cols-1 md:grid-cols-12 gap-6">
+        
+        {/* Week Progress Card */}
+        <div className="md:col-span-6 bg-rose-gradient rounded-[32px] p-6 border border-[#FFE7EC] shadow-sm flex items-center justify-between gap-4">
+          <div className="space-y-4">
+            <div>
+              <span className="text-[10px] font-bold text-[#F58FA6] tracking-widest uppercase bg-white/70 px-3 py-1 rounded-full border border-[#FFE7EC]">
+                Second Trimester
+              </span>
+              <h2 className="font-serif text-4xl font-bold text-[#2D2A32] mt-3">Week {week}</h2>
+              <p className="text-xs font-semibold text-[#77738A] mt-1">Due Date: {new Date(profile.dueDate).toLocaleDateString('en-IN', { day: 'numeric', month: 'short', year: 'numeric' })}</p>
             </div>
-            {/* Progress Bar */}
-            <div className="space-y-1 pt-2">
-              <div className="flex justify-between items-center text-[10px] text-gray-400 font-bold uppercase tracking-wider">
-                <span>Conception</span>
-                <span>Birth</span>
+            
+            <div className="flex gap-4 text-xs font-bold text-[#2D2A32]">
+              <div>
+                <span className="text-[9px] text-[#77738A] uppercase tracking-wider block">Trimester</span>
+                <span className="text-[#F58FA6] font-black">{trimester === 1 ? '1st' : trimester === 2 ? '2nd' : '3rd'}</span>
               </div>
-              <div className="h-2.5 w-full bg-[#e8e1dc] rounded-full overflow-hidden">
-                <div 
-                  className="h-full progress-gradient rounded-full" 
-                  style={{ width: `${progressPercent}%` }}
-                />
+              <div className="border-l border-[#FFE7EC] pl-4">
+                <span className="text-[9px] text-[#77738A] uppercase tracking-wider block">Days Left</span>
+                <span className="text-[#F58FA6] font-black">{daysLeft} Days</span>
               </div>
-              <p className="text-right text-xs font-bold text-[#506072]">{daysLeft} days to go</p>
             </div>
           </div>
+
+          {/* Circular Progress Ring */}
+          <div className="relative w-28 h-28 flex items-center justify-center shrink-0">
+            <svg className="w-full h-full transform -rotate-90">
+              <circle
+                cx="56"
+                cy="56"
+                r={radius}
+                className="text-[#FFE7EC] stroke-current"
+                strokeWidth="8"
+                fill="transparent"
+              />
+              <motion.circle
+                cx="56"
+                cy="56"
+                r={radius}
+                className="text-[#F58FA6] stroke-current"
+                strokeWidth="8"
+                strokeDasharray={circumference}
+                animate={{ strokeDashoffset }}
+                transition={{ duration: 1.2, ease: "easeOut" }}
+                strokeLinecap="round"
+                fill="transparent"
+              />
+            </svg>
+            <div className="absolute flex flex-col items-center">
+              <span className="text-lg font-black text-[#2D2A32]">{Math.round(progressPercent)}%</span>
+              <span className="text-[7px] font-bold text-[#77738A] uppercase tracking-wider">Done</span>
+            </div>
+          </div>
+        </div>
+
+        {/* Baby Card (Pumpkin) */}
+        <div 
+          onClick={() => onNavigate('baby')}
+          className="md:col-span-6 bg-[#FFFDFB]/80 hover:bg-[#FFFDFB] border border-[#FFE7EC] rounded-[32px] p-6 shadow-sm flex items-center justify-between gap-6 cursor-pointer transition-all"
+        >
+          <div className="space-y-3.5">
+            <div>
+              <span className="text-[9px] font-bold text-[#F8B56C] tracking-widest uppercase bg-[#FFF4E8] px-2.5 py-1 rounded-full border border-[#F8B56C]/20">
+                Baby Status
+              </span>
+              <h3 className="font-serif text-lg font-bold text-[#2D2A32] mt-2">
+                Your baby is the size of a {weekData.size}
+              </h3>
+            </div>
+            
+            <div className="grid grid-cols-2 gap-x-4 gap-y-2 text-[11px] font-bold text-[#2D2A32]">
+              <span className="flex items-center gap-1"><Heart size={11} className="text-[#FF7B7B] animate-pulse" /> Heart: Active</span>
+              <span className="flex items-center gap-1">👶 Dev: {weekData.lengthCm} cm</span>
+              <span className="flex items-center gap-1">⚖️ Weight: {weekData.weightGrams}g</span>
+              <span className="flex items-center gap-1">🌟 Week {week} Dev</span>
+            </div>
+          </div>
+
+          <div className="w-24 h-24 bg-[#FFF8F7] border border-[#FFE7EC] rounded-[24px] flex items-center justify-center text-5xl animate-float select-none shadow-xs shrink-0">
+            {weekData.emoji}
+          </div>
+        </div>
+
+      </div>
+
+      {/* ── AI MIDWIFE CARD ── */}
+      <section className="bg-[#F3EFFF] border border-[#EBE6FB] rounded-[32px] p-6 shadow-sm relative overflow-hidden flex flex-col md:flex-row justify-between items-center gap-6">
+        <div className="flex items-center gap-4.5 z-10">
+          <div className="relative w-14 h-14 rounded-full bg-white flex items-center justify-center shadow-xs border border-[#FFE7EC] overflow-hidden shrink-0">
+            <span className="text-3xl animate-breathing">👩‍⚕️</span>
+            <div className="absolute inset-0 bg-[#F58FA6]/10 rounded-full animate-pulse-ring" />
+          </div>
+          <div>
+            <h4 className="font-serif text-base font-bold text-[#2D2A32]">Hello, {name} 🌸</h4>
+            <p className="text-xs font-semibold text-[#77738A] mt-0.5">I'm your AI Didi companion. How are you feeling today?</p>
+          </div>
+        </div>
+
+        <div className="flex flex-wrap gap-2.5 z-10 shrink-0">
+          <button 
+            onClick={() => onNavigate('chat')}
+            className="px-4.5 py-2.5 bg-white border border-[#FFE7EC] text-[#F58FA6] hover:bg-[#FFE7EC] active:scale-95 transition-all text-[10px] font-extrabold uppercase tracking-widest rounded-full shadow-xs"
+          >
+            💬 Chat
+          </button>
+          <button 
+            onClick={() => onNavigate('chat')}
+            className="px-4.5 py-2.5 bg-white border border-[#FFE7EC] text-[#8E7D9E] hover:bg-[#F3EFFF] active:scale-95 transition-all text-[10px] font-extrabold uppercase tracking-widest rounded-full shadow-xs flex items-center gap-1"
+          >
+            <Mic size={12} /> Voice
+          </button>
+          <button 
+            onClick={() => onNavigate('chat')}
+            className="px-4.5 py-2.5 bg-white border border-[#FFE7EC] text-[#F8B56C] hover:bg-[#FFF4E8] active:scale-95 transition-all text-[10px] font-extrabold uppercase tracking-widest rounded-full shadow-xs"
+          >
+            📷 Scan Report
+          </button>
+        </div>
+      </section>
+
+      {/* ── HEALTH OVERVIEW BENTO GRID ── */}
+      <section className="space-y-4">
+        <div className="flex justify-between items-baseline">
+          <h3 className="font-serif text-xl font-bold text-[#2D2A32]">Health Overview</h3>
+          <span className="text-[9px] font-bold text-[#77738A] uppercase tracking-widest">Bento Diagnostics</span>
+        </div>
+
+        <div className="grid grid-cols-2 md:grid-cols-12 gap-5">
           
-          <div className="w-full md:w-1/2 flex justify-center">
-            <div className="relative w-40 h-40 md:w-48 md:h-48 flex items-center justify-center">
-              {/* Abstract Floating Visual representative of baby size */}
-              <div className="absolute inset-0 bg-[#ebdaf4] bg-opacity-40 rounded-full animate-float blur-sm" />
-              <div className="relative z-10 w-28 h-28 md:w-36 md:h-36 bg-white/50 backdrop-blur-md rounded-full flex items-center justify-center soft-shadow border border-white/50">
-                <span className="material-symbols-outlined text-[#665a6f] text-5xl" data-icon="child_care">child_care</span>
+          {/* Heart Rate Card */}
+          <div className="md:col-span-3 bg-white/70 border border-[#FFE7EC] rounded-[24px] p-4 flex flex-col justify-between shadow-xs">
+            <div className="flex justify-between items-start">
+              <span className="p-2 bg-[#FFEBEB] text-[#FF7B7B] rounded-xl"><Heart size={14} fill="currentColor" /></span>
+              <span className="text-[8px] font-extrabold text-[#77738A] uppercase">Rate</span>
+            </div>
+            <div className="mt-4">
+              <p className="text-2xl font-serif font-bold text-[#2D2A32]">{heartRate} <span className="text-xs font-sans text-[#77738A]">bpm</span></p>
+              <div className="flex justify-between items-center mt-1 text-[10px] font-bold text-[#8BCF9D]">
+                <span>Normal</span>
+                <span className="animate-pulse">●</span>
               </div>
             </div>
           </div>
+
+          {/* Sleep Card */}
+          <div 
+            onClick={() => onNavigate('journal')}
+            className="md:col-span-3 bg-white/70 border border-[#FFE7EC] rounded-[24px] p-4 flex flex-col justify-between shadow-xs cursor-pointer hover:bg-white"
+          >
+            <div className="flex justify-between items-start">
+              <span className="p-2 bg-[#F3EFFF] text-[#8E7D9E] rounded-xl"><Moon size={14} /></span>
+              <span className="text-[8px] font-extrabold text-[#77738A] uppercase">Sleep</span>
+            </div>
+            <div className="mt-4">
+              <p className="text-2xl font-serif font-bold text-[#2D2A32]">7.5 <span className="text-xs font-sans text-[#77738A]">hrs</span></p>
+              <p className="text-[10px] font-bold text-[#77738A] mt-1">Quality: Good 😌</p>
+            </div>
+          </div>
+
+          {/* Water Intake Card */}
+          <div 
+            onClick={() => onNavigate('health')}
+            className="md:col-span-3 bg-white/70 border border-[#FFE7EC] rounded-[24px] p-4 flex flex-col justify-between shadow-xs cursor-pointer hover:bg-white"
+          >
+            <div className="flex justify-between items-start">
+              <span className="p-2 bg-blue-50 text-blue-500 rounded-xl">🥤</span>
+              <span className="text-[8px] font-extrabold text-[#77738A] uppercase">Water</span>
+            </div>
+            <div className="mt-4">
+              <p className="text-2xl font-serif font-bold text-[#2D2A32]">{todayWater} <span className="text-xs font-sans text-[#77738A]">glasses</span></p>
+              <p className="text-[10px] font-bold text-[#77738A] mt-1">Goal: 8 Glasses</p>
+            </div>
+          </div>
+
+          {/* Medication Card */}
+          <div 
+            onClick={() => onNavigate('health')}
+            className="md:col-span-3 bg-white/70 border border-[#FFE7EC] rounded-[24px] p-4 flex flex-col justify-between shadow-xs cursor-pointer hover:bg-white"
+          >
+            <div className="flex justify-between items-start">
+              <span className="p-2 bg-yellow-50 text-yellow-500 rounded-xl">💊</span>
+              <span className="text-[8px] font-extrabold text-[#77738A] uppercase">Prenatals</span>
+            </div>
+            <div className="mt-4">
+              <p className="text-lg font-serif font-bold text-[#2D2A32]">Vitamins Log</p>
+              <p className="text-[10px] font-bold text-[#8BCF9D] mt-1">✓ Complete today</p>
+            </div>
+          </div>
+
+          {/* Appointments Card */}
+          <div 
+            onClick={() => onNavigate('appointments')}
+            className="md:col-span-4 bg-white/70 border border-[#FFE7EC] rounded-[24px] p-4 flex flex-col justify-between shadow-xs cursor-pointer hover:bg-white"
+          >
+            <div className="flex justify-between items-start">
+              <span className="p-2 bg-green-50 text-green-600 rounded-xl"><Calendar size={14} /></span>
+              <span className="text-[8px] font-extrabold text-[#77738A] uppercase">Visits</span>
+            </div>
+            <div className="mt-4">
+              {appointments.length > 0 ? (
+                <div>
+                  <p className="text-xs font-bold text-[#2D2A32] truncate">{appointments[0].title}</p>
+                  <p className="text-[10px] text-[#77738A] mt-1">{appointments[0].date}</p>
+                </div>
+              ) : (
+                <div>
+                  <p className="text-xs font-bold text-[#2D2A32]">No upcoming scans</p>
+                  <p className="text-[10px] text-[#77738A] mt-1">Add checkup logs</p>
+                </div>
+              )}
+            </div>
+          </div>
+
+          {/* Blood Pressure Card */}
+          <div 
+            onClick={() => onNavigate('health')}
+            className="md:col-span-4 bg-white/70 border border-[#FFE7EC] rounded-[24px] p-4 flex flex-col justify-between shadow-xs cursor-pointer hover:bg-white"
+          >
+            <div className="flex justify-between items-start">
+              <span className="p-2 bg-[#FFEBEB] text-[#FF7B7B] rounded-xl"><Activity size={14} /></span>
+              <span className="text-[8px] font-extrabold text-[#77738A] uppercase">Blood Pressure</span>
+            </div>
+            <div className="mt-4">
+              <p className="text-xl font-serif font-bold text-[#2D2A32]">{systolicBP}/{diastolicBP} <span className="text-[10px] font-sans text-[#77738A]">mmHg</span></p>
+              <p className="text-[10px] font-bold text-[#77738A] mt-1">Target: {profile.bpTarget}</p>
+            </div>
+          </div>
+
+          {/* Baby Kick Counter Card */}
+          <div className="md:col-span-4 bg-[#FFE7EC] border border-[#FFE7EC] rounded-[24px] p-4 flex flex-col justify-between shadow-xs">
+            <div className="flex justify-between items-start">
+              <span className="p-2 bg-white text-[#F58FA6] rounded-xl"><Baby size={14} /></span>
+              <button 
+                onClick={handleAddKick}
+                className="text-[8px] font-extrabold bg-[#F58FA6] text-white px-2 py-0.5 rounded-full uppercase tracking-wider active:scale-95 transition-transform"
+              >
+                + Count
+              </button>
+            </div>
+            <div className="mt-4">
+              <p className="text-2xl font-serif font-bold text-[#2D2A32]">{kickCount} <span className="text-xs font-sans text-[#77738A]">Kicks</span></p>
+              <p className="text-[9px] text-[#77738A] font-bold uppercase mt-1">Target: 10 kicks / 2 hours</p>
+            </div>
+          </div>
+
         </div>
       </section>
 
-      {/* Mood Check-in */}
-      <section className="space-y-3">
-        <div className="flex items-center justify-between">
-          <h3 className="font-serif text-lg font-bold text-[#1e1b18]">How are you feeling?</h3>
-          <span className="text-[10px] text-gray-400 font-bold uppercase tracking-wider">Daily Check-In</span>
+      {/* ── MOOD JOURNAL EMOJI SELECTOR ── */}
+      <section className="bg-white/70 border border-[#FFE7EC] rounded-[32px] p-6 shadow-sm space-y-4">
+        <div className="flex justify-between items-center">
+          <h3 className="font-serif text-lg font-bold text-[#2D2A32]">How is your mood?</h3>
+          <span className="text-[9px] font-bold text-[#77738A] uppercase tracking-widest">Journal Log</span>
         </div>
-        <div className="grid grid-cols-4 gap-3">
-          {MOODS.map(m => {
-            const isSelected = activeMood === m.id || (todayMood?.moodEmoji === m.icon);
+
+        <div className="grid grid-cols-3 md:grid-cols-6 gap-3">
+          {MOODS_EXPANDED.map(m => {
+            const isSelected = activeMood === m.id || (todayMood?.moodEmoji === m.emoji);
             return (
-              <button 
+              <button
                 key={m.id}
-                onClick={() => selectMoodLocal(m.id, m.value)}
-                className={`group flex flex-col items-center gap-2 p-3.5 rounded-2xl transition-all duration-300 border border-transparent ${
+                onClick={() => selectMoodLocal(m.id, m.value, m.emoji)}
+                className={`p-4 rounded-2xl flex flex-col items-center gap-1.5 border transition-all duration-300 ${
                   isSelected 
-                    ? 'bg-[#9babc0] text-[#0c1d2d] border-[#506072] scale-102 shadow-sm' 
-                    : 'bg-[#faf2ed] hover:bg-[#f4ede7] text-gray-600'
+                    ? 'bg-[#FFE7EC] border-[#F58FA6] scale-105 shadow-xs font-bold'
+                    : 'bg-white border-[#FFE7EC] hover:bg-[#FFF8F7] text-gray-500'
                 }`}
               >
-                <span className="text-2xl group-hover:scale-110 transition-transform">{m.icon}</span>
-                <span className="text-[10px] font-bold">{m.label}</span>
+                <span className="text-3xl select-none">{m.emoji}</span>
+                <span className="text-[10px] font-extrabold uppercase tracking-wide">{m.label}</span>
               </button>
             );
           })}
         </div>
+
+        {/* Motivational messages */}
+        <AnimatePresence>
+          {loadingAi && (
+            <div className="h-4 bg-[#77738A]/10 animate-pulse rounded w-1/3 mt-4" />
+          )}
+          {aiMotivation && !loadingAi && (
+            <motion.div
+              initial={{ opacity: 0, y: 5 }}
+              animate={{ opacity: 1, y: 0 }}
+              exit={{ opacity: 0 }}
+              className="bg-[#FFEBEB] border border-[#FF7B7B]/20 p-4.5 rounded-2xl flex items-start gap-2.5 mt-4"
+            >
+              <Sparkles size={14} className="text-[#F58FA6] shrink-0 mt-0.5 animate-pulse" />
+              <p className="text-xs font-semibold text-[#2D2A32] italic leading-relaxed">
+                {aiMotivation}
+              </p>
+            </motion.div>
+          )}
+        </AnimatePresence>
       </section>
 
-      {/* Main Bento Grid */}
-      <div className="grid grid-cols-1 md:grid-cols-12 gap-5">
-        {/* Featured Meditation Card (Left, Large) */}
-        <section className="md:col-span-8 group relative overflow-hidden rounded-3xl h-[320px] flex items-end p-6 cursor-pointer soft-shadow border border-[#e8e1dc]">
-          <div className="absolute inset-0 z-0">
-            <img 
-              className="w-full h-full object-cover transition-transform duration-700 group-hover:scale-105" 
-              src="https://images.unsplash.com/photo-1518241353330-0f7941c2d9b5?auto=format&fit=crop&w=800&q=80"
-              alt="Meditation Lake"
-            />
-            <div className="absolute inset-0 bg-gradient-to-t from-black/75 via-black/30 to-transparent" />
-          </div>
-          <div className="relative z-10 space-y-2 text-white w-full">
-            <div className="flex items-center gap-2">
-              <span className="bg-[#506072]/80 backdrop-blur-sm px-2.5 py-1 rounded-full text-[9px] font-bold uppercase tracking-wider">
-                Daily Featured
-              </span>
-              <span className="text-[10px] font-bold flex items-center gap-1">
-                <span className="material-symbols-outlined text-[12px]" data-icon="schedule">schedule</span> 12 min
-              </span>
-            </div>
-            <div className="flex justify-between items-end gap-4">
-              <div>
-                <h4 className="font-serif text-xl font-bold">Bonding with Your Baby</h4>
-                <p className="text-white/80 text-xs mt-0.5 line-clamp-1">
-                  A gentle mindfulness practice to connect with your little one's movements.
-                </p>
-              </div>
-              <button 
-                onClick={(e) => { e.stopPropagation(); handlePlayMeditation(); }}
-                className="bg-white text-[#506072] p-3.5 rounded-full shadow-lg hover:scale-110 active:scale-95 transition-transform"
-              >
-                {isPlayingAudio ? (
-                  <Volume2 size={18} className="animate-pulse" />
-                ) : (
-                  <span className="material-symbols-outlined text-[20px]" data-icon="play_arrow">play_arrow</span>
-                )}
-              </button>
-            </div>
-          </div>
-        </section>
-
-        {/* Secondary Actions (Right sidebar bento blocks) */}
-        <div className="md:col-span-4 space-y-5 flex flex-col justify-between">
-          {/* Checklist Preview Box */}
-          <div 
-            onClick={() => onNavigate('health')}
-            className="flex-1 bg-[#d8e6d8] rounded-3xl p-5 flex flex-col justify-between soft-shadow hover:opacity-95 transition-opacity cursor-pointer border border-[#c5d5c5]"
-          >
-            <div>
-              <div className="flex justify-between items-start">
-                <span className="material-symbols-outlined text-[#3d4a40]" data-icon="task_alt">task_alt</span>
-                <span className="text-[9px] font-bold text-[#3d4a40] uppercase tracking-wider">Goals</span>
-              </div>
-              <h4 className="font-serif text-lg font-bold text-[#131e16] mt-2">Today's Tasks</h4>
-            </div>
-            
-            <div className="space-y-2 mt-4">
-              {dailyTasks.slice(0, 2).map(task => (
-                <div 
-                  key={task.id} 
-                  onClick={(e) => { e.stopPropagation(); toggleDailyTask(task.id); }}
-                  className="flex items-center gap-2 text-xs font-bold text-[#3d4a40]"
-                >
-                  <div className={`w-4 h-4 rounded border flex items-center justify-center border-[#3d4a40] ${task.completed ? 'bg-[#3d4a40]' : ''}`}>
-                    {task.completed && <span className="text-white text-[9px]">✓</span>}
-                  </div>
-                  <span className={task.completed ? 'line-through opacity-60' : ''}>{task.label}</span>
-                </div>
-              ))}
-            </div>
-          </div>
-
-          {/* Kick Counter / Baby Kick Card */}
-          <div 
-            onClick={() => onNavigate('journal')}
-            className="flex-1 bg-[#ebdaf4] rounded-3xl p-5 flex flex-col justify-between soft-shadow hover:opacity-95 transition-opacity cursor-pointer border border-[#d6c1e2]"
-          >
-            <div className="flex items-center gap-2">
-              <span className="material-symbols-outlined text-[#4e4257]" data-icon="forum">forum</span>
-              <span className="text-[9px] font-bold text-[#4e4257] uppercase tracking-wider">Community discussion</span>
-            </div>
-            <h4 className="font-serif text-base font-bold text-[#21172a] mt-2 leading-snug">Sharing Your Journey</h4>
-            <p className="text-[#4e4257] text-xs font-semibold mt-1">"Is anyone else experiencing wild dreams at week 24?"</p>
-            <div className="flex items-center gap-2 mt-4">
-              <div className="flex -space-x-1.5">
-                <div className="w-5 h-5 rounded-full border border-white bg-slate-400 flex items-center justify-center text-[8px] text-white">👩</div>
-                <div className="w-5 h-5 rounded-full border border-white bg-[#FF7AA2] flex items-center justify-center text-[8px] text-white">🤰</div>
-                <div className="w-5 h-5 rounded-full border border-white bg-violet-400 flex items-center justify-center text-[8px] text-white">🧕</div>
-              </div>
-              <span className="text-[10px] font-bold text-[#4e4257]">+12 active</span>
-            </div>
-          </div>
-        </div>
-      </div>
-
-      {/* Tip of the Day */}
-      <section className="bg-[#faf2ed] border border-[#e8e1dc] rounded-3xl p-5 flex items-start gap-4 shadow-inner">
-        <div className="bg-[#506072]/10 p-2.5 rounded-full text-[#506072] flex-shrink-0">
-          <span className="material-symbols-outlined" data-icon="lightbulb">lightbulb</span>
-        </div>
-        <div>
-          <h5 className="text-[10px] font-bold text-[#506072] uppercase tracking-wider">Wellness Tip of the Day</h5>
-          <p className="text-gray-600 text-xs font-medium mt-1 italic leading-relaxed">
-            "{weekData.motherTip || 'Try a gentle pelvic tilt today. It helps relieve lower back pressure as your center of gravity shifts.'}"
-          </p>
-        </div>
-      </section>
     </div>
   );
 }

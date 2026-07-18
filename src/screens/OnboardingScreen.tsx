@@ -1,6 +1,6 @@
 import React, { useState } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
-import { ChevronRight, CheckCircle } from 'lucide-react';
+import { ChevronRight, CheckCircle, ArrowLeft, Shield } from 'lucide-react';
 import { useAppStore } from '../store/useAppStore';
 
 const LANGUAGES = [
@@ -10,17 +10,13 @@ const LANGUAGES = [
   { code: 'ta', label: 'Tamil',      native: 'தமிழ்'      },
   { code: 'te', label: 'Telugu',     native: 'తెలుగు'     },
   { code: 'bn', label: 'Bengali',    native: 'বাংলা'      },
-  { code: 'mr', label: 'Marathi',    native: 'मराठी'      },
+  { code: 'mr', label: 'Marathi',    native: 'ಮराठी'      },
   { code: 'gu', label: 'Gujarati',   native: 'ગુજરાતી'   },
   { code: 'ml', label: 'Malayalam',  native: 'മലയാളം'    },
 ];
 
-const AVATARS = ['👩','🤰','👩‍🦰','👩‍🦱','👩‍🦳','🧕','👩‍🦲','🧑'];
-const BLOOD_GROUPS = ['A+','A-','B+','B-','AB+','AB-','O+','O-'];
-
-interface OnboardingScreenProps {
-  onComplete: () => void;
-}
+const AVATARS = ['🤰', '🤰🏻', '🤰🏼', '🤰🏽', '🤰🏾', '🤰🏿', '🧕', '👩‍🦰', '👩‍🦳', '👩‍🦱'];
+const BLOOD_GROUPS = ['A+', 'A-', 'B+', 'B-', 'AB+', 'AB-', 'O+', 'O-'];
 
 const STEP_META = [
   { emoji: '🌸', heading: 'Welcome, Mama!',        sub: `Let's personalise your pregnancy companion.\nThis takes about 2 minutes.` },
@@ -28,6 +24,10 @@ const STEP_META = [
   { emoji: '🌍', heading: 'Preferred language?',    sub: 'Your AI companion will respond in your language.' },
   { emoji: '🏥', heading: 'Safety & Care Info',     sub: 'Just in case. You can update these anytime in Settings.' },
 ];
+
+interface OnboardingScreenProps {
+  onComplete: () => void;
+}
 
 export default function OnboardingScreen({ onComplete }: OnboardingScreenProps) {
   const { setProfile, setOnboardingComplete } = useAppStore();
@@ -70,242 +70,242 @@ export default function OnboardingScreen({ onComplete }: OnboardingScreenProps) 
   })();
 
   return (
-    <div className="flex flex-col h-full bg-[#fff8f3] overflow-hidden relative">
-      {/* Soft background blobs */}
+    <div className="flex h-full w-full bg-[#FFF8F7] overflow-hidden relative justify-center items-center px-4">
+      {/* Decorative Blobs */}
       <div className="bg-blob-1" /><div className="bg-blob-2" /><div className="bg-blob-3" />
 
-      {/* ─── Header ─── */}
-      <div className="relative z-10 pt-10 pb-4 px-7">
-        <div className="flex items-center justify-between mb-6">
-          <div className="flex items-center gap-2.5">
-            <motion.span
-              className="text-2xl"
-              animate={{ scale: [1, 1.12, 1] }}
-              transition={{ repeat: Infinity, duration: 1.8 }}
-            >
-              🫀
-            </motion.span>
-            <span className="font-serif text-lg font-bold text-[#506072]">Nurture Calm</span>
+      {/* Main Container - Large Rounded Card (32px radius) */}
+      <div className="relative z-10 w-full max-w-lg bg-[#FFFDFB]/80 backdrop-blur-xl border border-[#FFE7EC] rounded-[32px] shadow-sm flex flex-col p-8 md:p-10 overflow-hidden" style={{ minHeight: '520px' }}>
+        
+        {/* Onboarding Header */}
+        <div className="flex items-center justify-between mb-8">
+          <div className="flex items-center gap-2">
+            <span className="text-xl animate-heartbeat text-[#F58FA6]">🫀</span>
+            <span className="font-serif font-bold text-[#2D2A32] text-sm">Nurture Calm</span>
           </div>
-          <span className="label-xs text-[#74777d]">{step + 1} / {totalSteps}</span>
+          <span className="text-[10px] font-bold text-[#77738A] tracking-widest uppercase">Step {step + 1} of {totalSteps}</span>
         </div>
 
-        {/* Progress pill */}
-        <div className="h-1.5 w-full bg-[#e8e1dc] rounded-full overflow-hidden">
+        {/* Progress Bar */}
+        <div className="h-1.5 w-full bg-[#FFE7EC] rounded-full overflow-hidden mb-8">
           <motion.div
             className="h-full progress-gradient rounded-full"
             animate={{ width: `${((step + 1) / totalSteps) * 100}%` }}
-            transition={{ duration: 0.45, ease: 'easeInOut' }}
+            transition={{ duration: 0.4, ease: 'easeInOut' }}
           />
         </div>
-      </div>
 
-      {/* ─── Step Content ─── */}
-      <div className="flex-1 overflow-y-auto relative z-10 px-7 pb-2">
-        <AnimatePresence mode="wait">
-          <motion.div
-            key={step}
-            initial={{ x: 48, opacity: 0 }}
-            animate={{ x: 0,  opacity: 1 }}
-            exit=   {{ x: -48, opacity: 0 }}
-            transition={{ duration: 0.3, ease: [0.4, 0, 0.2, 1] }}
-          >
-            {/* Step hero */}
-            <div className="text-center pt-4 mb-7">
-              <motion.div
-                className="text-5xl mb-4"
-                initial={{ scale: 0.7, opacity: 0 }}
-                animate={{ scale: 1,   opacity: 1 }}
-                transition={{ delay: 0.1, type: 'spring', stiffness: 260 }}
-              >
-                {step === 0 ? avatar : meta.emoji}
-              </motion.div>
-              <h1 className="font-serif text-2xl font-bold text-[#1e1b18] mb-1.5">{meta.heading}</h1>
-              <p className="text-sm text-[#44474c] whitespace-pre-line leading-relaxed">{meta.sub}</p>
-            </div>
-
-            {/* ── STEP 0 — Profile ── */}
-            {step === 0 && (
-              <div className="space-y-5">
-                {/* Avatar grid */}
-                <div>
-                  <p className="label-xs text-[#74777d] mb-3">Choose your avatar</p>
-                  <div className="flex flex-wrap gap-3 justify-center">
-                    {AVATARS.map(a => (
-                      <button
-                        key={a}
-                        onClick={() => setAvatar(a)}
-                        className={`w-12 h-12 text-2xl rounded-2xl transition-all duration-200 ${
-                          avatar === a
-                            ? 'bg-[#d4e4fa] ring-2 ring-[#506072] scale-110 shadow-md'
-                            : 'bg-white shadow-sm hover:bg-[#faf2ed]'
-                        }`}
-                      >
-                        {a}
-                      </button>
-                    ))}
-                  </div>
-                </div>
-
-                {/* Name */}
-                <div>
-                  <p className="label-xs text-[#74777d] mb-2">Your name</p>
-                  <input
-                    className="w-full bg-white border border-[#c4c6cc] focus:border-[#506072] pl-4 pr-4 py-3.5 rounded-2xl text-[#1e1b18] font-semibold text-base shadow-sm transition-colors"
-                    placeholder="e.g. Priya Sharma"
-                    value={name}
-                    onChange={e => setName(e.target.value)}
-                    autoFocus
-                  />
-                </div>
-
-                {/* Blood group */}
-                <div>
-                  <p className="label-xs text-[#74777d] mb-2">Blood group <span className="normal-case font-normal opacity-60">(optional)</span></p>
-                  <div className="flex flex-wrap gap-2">
-                    {BLOOD_GROUPS.map(bg => (
-                      <button
-                        key={bg}
-                        onClick={() => setBloodGroup(bg)}
-                        className={`px-3.5 py-1.5 rounded-full text-xs font-bold border transition-all ${
-                          bloodGroup === bg
-                            ? 'bg-[#ffdad6] border-[#ba1a1a] text-[#93000a]'
-                            : 'bg-white border-[#c4c6cc] text-[#44474c] hover:bg-[#f4ede7]'
-                        }`}
-                      >
-                        {bg}
-                      </button>
-                    ))}
-                  </div>
-                </div>
-              </div>
-            )}
-
-            {/* ── STEP 1 — Due Date ── */}
-            {step === 1 && (
-              <div className="space-y-4">
-                <div className="bg-white border border-[#c4c6cc] focus-within:border-[#506072] rounded-3xl p-5 shadow-sm transition-colors">
-                  <label className="label-xs text-[#74777d] block mb-3">Estimated Due Date (EDD)</label>
-                  <input
-                    type="date"
-                    className="w-full text-2xl font-bold text-[#1e1b18] bg-transparent"
-                    value={dueDate}
-                    onChange={e => setDueDate(e.target.value)}
-                    min={new Date().toISOString().split('T')[0]}
-                    max={new Date(Date.now() + 280 * 86400 * 1000).toISOString().split('T')[0]}
-                  />
-                </div>
-
-                {dueDatePreview && (
+        {/* Step Contents */}
+        <div className="flex-1 flex flex-col">
+          <AnimatePresence mode="wait">
+            <motion.div
+              key={step}
+              initial={{ x: 30, opacity: 0 }}
+              animate={{ x: 0,  opacity: 1 }}
+              exit=   {{ x: -30, opacity: 0 }}
+              transition={{ duration: 0.28, ease: 'easeInOut' }}
+              className="flex-1 flex flex-col justify-between"
+            >
+              <div>
+                {/* Step Hero Title */}
+                <div className="text-center mb-6">
                   <motion.div
-                    initial={{ opacity: 0, y: 12 }}
-                    animate={{ opacity: 1, y: 0 }}
-                    className="bg-[#f4ede7] rounded-3xl p-5 border border-[#e8e1dc]"
+                    className="text-5xl mb-3 filter drop-shadow-sm select-none"
+                    initial={{ scale: 0.8 }}
+                    animate={{ scale: [1, 1.05, 1] }}
+                    transition={{ repeat: Infinity, duration: 3 }}
                   >
-                    <div className="grid grid-cols-3 gap-3 text-center">
-                      <div>
-                        <p className="text-3xl font-black text-[#506072]">{dueDatePreview.weeks}</p>
-                        <p className="text-xs text-[#44474c] font-semibold mt-0.5">Weeks</p>
-                      </div>
-                      <div>
-                        <p className="text-3xl font-black text-[#665a6f]">{dueDatePreview.tri}</p>
-                        <p className="text-xs text-[#44474c] font-semibold mt-0.5">Trimester</p>
-                      </div>
-                      <div>
-                        <p className="text-3xl font-black text-[#556257]">{dueDatePreview.days}</p>
-                        <p className="text-xs text-[#44474c] font-semibold mt-0.5">Days left</p>
+                    {step === 0 ? avatar : meta.emoji}
+                  </motion.div>
+                  <h1 className="font-serif text-3xl font-bold text-[#2D2A32] leading-tight mb-2">{meta.heading}</h1>
+                  <p className="text-xs font-semibold text-[#77738A] leading-relaxed whitespace-pre-line">{meta.sub}</p>
+                </div>
+
+                {/* ── STEP 0 — Profile ── */}
+                {step === 0 && (
+                  <div className="space-y-5">
+                    {/* Avatar selection grid */}
+                    <div>
+                      <p className="label-xs mb-2">Choose your avatar</p>
+                      <div className="flex flex-wrap gap-2.5 justify-center py-1">
+                        {AVATARS.map(a => (
+                          <button
+                            key={a}
+                            onClick={() => setAvatar(a)}
+                            className={`w-11 h-11 text-2xl rounded-2xl flex items-center justify-center transition-all duration-200 border ${
+                              avatar === a
+                                ? 'bg-[#FFE7EC] border-[#F58FA6] scale-108 shadow-xs'
+                                : 'bg-[#FFFDFB]/90 border border-[#FFE7EC] hover:bg-[#FFF8F7]'
+                            }`}
+                          >
+                            {a}
+                          </button>
+                        ))}
                       </div>
                     </div>
-                  </motion.div>
+
+                    {/* Name Input */}
+                    <div>
+                      <label className="label-xs block mb-1.5">Your Name</label>
+                      <input
+                        className="w-full px-4 py-3 rounded-2xl text-sm font-bold text-[#2D2A32] border border-[#FFE7EC] focus:border-[#F58FA6]"
+                        placeholder="e.g. Priya Sharma"
+                        value={name}
+                        onChange={e => setName(e.target.value)}
+                        autoFocus
+                      />
+                    </div>
+
+                    {/* Blood group */}
+                    <div>
+                      <p className="label-xs mb-2">Blood Group <span className="normal-case font-medium text-[#77738A]">(optional)</span></p>
+                      <div className="flex flex-wrap gap-2 justify-center">
+                        {BLOOD_GROUPS.map(bg => (
+                          <button
+                            key={bg}
+                            onClick={() => setBloodGroup(bg)}
+                            className={`px-3 py-1.5 rounded-full text-[10px] font-bold border transition-all duration-200 ${
+                              bloodGroup === bg
+                                ? 'bg-[#FFE7EC] border-[#F58FA6] text-[#F58FA6] shadow-xs'
+                                : 'bg-[#FFFDFB]/80 border-[#FFE7EC] text-[#2D2A32] hover:bg-[#FFF8F7]'
+                            }`}
+                          >
+                            {bg}
+                          </button>
+                        ))}
+                      </div>
+                    </div>
+                  </div>
+                )}
+
+                {/* ── STEP 1 — Due Date ── */}
+                {step === 1 && (
+                  <div className="space-y-5">
+                    <div className="bg-[#FFFDFB]/60 border border-[#FFE7EC] rounded-3xl p-5 shadow-xs flex flex-col items-center">
+                      <label className="label-xs block mb-2.5 text-center">Estimated Due Date (EDD)</label>
+                      <input
+                        type="date"
+                        className="text-xl font-bold text-[#2D2A32] bg-transparent text-center focus:outline-none border-b-2 border-transparent focus:border-[#F58FA6] pb-1 w-full max-w-[200px]"
+                        value={dueDate}
+                        onChange={e => setDueDate(e.target.value)}
+                        min={new Date().toISOString().split('T')[0]}
+                        max={new Date(Date.now() + 280 * 86400 * 1000).toISOString().split('T')[0]}
+                      />
+                    </div>
+
+                    {dueDatePreview && (
+                      <motion.div
+                        initial={{ opacity: 0, y: 8 }}
+                        animate={{ opacity: 1, y: 0 }}
+                        className="bg-[#FFF8F7] rounded-3xl p-5 border border-[#FFE7EC] shadow-xs"
+                      >
+                        <div className="grid grid-cols-3 gap-3 text-center">
+                          <div>
+                            <p className="text-3xl font-serif font-black text-[#F58FA6]">{dueDatePreview.weeks}</p>
+                            <p className="text-[9px] text-[#77738A] font-bold uppercase tracking-wider mt-0.5">Weeks</p>
+                          </div>
+                          <div>
+                            <p className="text-3xl font-serif font-black text-[#8E7D9E]">{dueDatePreview.tri}</p>
+                            <p className="text-[9px] text-[#77738A] font-bold uppercase tracking-wider mt-0.5">Trimester</p>
+                          </div>
+                          <div>
+                            <p className="text-3xl font-serif font-black text-[#8BCF9D]">{dueDatePreview.days}</p>
+                            <p className="text-[9px] text-[#77738A] font-bold uppercase tracking-wider mt-0.5">Days Left</p>
+                          </div>
+                        </div>
+                      </motion.div>
+                    )}
+                  </div>
+                )}
+
+                {/* ── STEP 2 — Language ── */}
+                {step === 2 && (
+                  <div className="grid grid-cols-3 gap-2.5 py-1">
+                    {LANGUAGES.map(l => (
+                      <button
+                        key={l.code}
+                        onClick={() => setLanguage(l.code)}
+                        className={`p-3.5 rounded-2xl text-center border-2 transition-all duration-200 ${
+                          language === l.code
+                            ? 'bg-[#FFE7EC] border-[#F58FA6] shadow-xs scale-102'
+                            : 'bg-[#FFFDFB]/80 border-transparent hover:bg-[#FFF8F7]'
+                        }`}
+                      >
+                        <p className={`text-sm font-bold ${language === l.code ? 'text-[#F58FA6]' : 'text-[#2D2A32]'}`}>{l.native}</p>
+                        <p className="text-[9px] text-[#77738A] font-semibold mt-0.5">{l.label}</p>
+                      </button>
+                    ))}
+                  </div>
+                )}
+
+                {/* ── STEP 3 — Emergency Info ── */}
+                {step === 3 && (
+                  <div className="space-y-4">
+                    {[
+                      { label: '📞 Emergency Contact', ph: '+91 98765 43210', val: emergencyContact, set: setEmergency, type: 'tel' },
+                      { label: "🩺 Doctor's Name", ph: 'Dr. Meera Rao', val: doctorName, set: setDoctor, type: 'text' },
+                      { label: '🏥 Hospital / Clinic', ph: 'City Maternity Hospital', val: hospitalName, set: setHospital, type: 'text' },
+                    ].map(field => (
+                      <div key={field.label}>
+                        <label className="label-xs block mb-1.5">{field.label}</label>
+                        <input
+                          type={field.type}
+                          className="w-full px-4 py-3.5 rounded-2xl text-sm font-bold border border-[#FFE7EC] focus:border-[#F58FA6]"
+                          placeholder={field.ph}
+                          value={field.val}
+                          onChange={e => field.set(e.target.value)}
+                        />
+                      </div>
+                    ))}
+
+                    <div className="bg-[#E8F6ED] rounded-2xl p-4 border border-[#8BCF9D]/30 flex items-start gap-3">
+                      <Shield size={16} className="text-[#8BCF9D] flex-shrink-0 mt-0.5" />
+                      <p className="text-[#8BCF9D] text-[11px] font-semibold leading-relaxed">
+                        Your medical details are stored completely offline on your device, ensuring total privacy.
+                      </p>
+                    </div>
+                  </div>
                 )}
               </div>
-            )}
 
-            {/* ── STEP 2 — Language ── */}
-            {step === 2 && (
-              <div className="grid grid-cols-3 gap-2.5">
-                {LANGUAGES.map(l => (
+              {/* Step Navigation Controls */}
+              <div className="pt-8 space-y-3">
+                {step < totalSteps - 1 ? (
                   <button
-                    key={l.code}
-                    onClick={() => setLanguage(l.code)}
-                    className={`p-3.5 rounded-2xl text-center border-2 transition-all ${
-                      language === l.code
-                        ? 'bg-[#d4e4fa] border-[#506072] shadow-sm'
-                        : 'bg-white border-transparent shadow-sm hover:bg-[#faf2ed]'
+                    onClick={() => setStep(s => s + 1)}
+                    disabled={!canProceed()}
+                    className={`w-full py-4 rounded-2xl flex items-center justify-center gap-2 font-bold text-xs uppercase tracking-widest transition-all duration-300 ${
+                      canProceed()
+                        ? 'bg-[#F58FA6] text-white shadow-md hover:bg-[#E58097] active:scale-[0.99]'
+                        : 'bg-[#FFE7EC] text-[#77738A] cursor-not-allowed'
                     }`}
                   >
-                    <p className={`text-sm font-bold ${language === l.code ? 'text-[#506072]' : 'text-[#1e1b18]'}`}>{l.native}</p>
-                    <p className="text-[10px] text-[#74777d] mt-0.5">{l.label}</p>
+                    Continue
+                    <ChevronRight size={15} />
                   </button>
-                ))}
+                ) : (
+                  <button
+                    onClick={handleComplete}
+                    className="w-full py-4 rounded-2xl flex items-center justify-center gap-2 font-bold text-xs uppercase tracking-widest bg-[#8BCF9D] text-white shadow-md hover:bg-[#7BC38E] active:scale-[0.99] transition-all duration-300"
+                  >
+                    <CheckCircle size={15} />
+                    Start My Journey 🌸
+                  </button>
+                )}
+
+                {step > 0 && (
+                  <button
+                    onClick={() => setStep(s => s - 1)}
+                    className="w-full py-2 flex items-center justify-center gap-1.5 text-xs font-bold text-[#77738A] hover:text-[#2D2A32] transition-colors"
+                  >
+                    <ArrowLeft size={14} /> Back
+                  </button>
+                )}
               </div>
-            )}
+            </motion.div>
+          </AnimatePresence>
+        </div>
 
-            {/* ── STEP 3 — Emergency / Doctor ── */}
-            {step === 3 && (
-              <div className="space-y-4">
-                {[
-                  { label: '📞 Emergency Contact', ph: '+91 98765 43210', val: emergencyContact, set: setEmergency, type: 'tel' },
-                  { label: "🩺 Doctor's Name", ph: 'Dr. Meera Rao', val: doctorName, set: setDoctor, type: 'text' },
-                  { label: '🏥 Hospital / Clinic', ph: 'City Maternity Hospital', val: hospitalName, set: setHospital, type: 'text' },
-                ].map(field => (
-                  <div key={field.label}>
-                    <p className="label-xs text-[#74777d] mb-2">{field.label}</p>
-                    <input
-                      type={field.type}
-                      className="w-full bg-white border border-[#c4c6cc] focus:border-[#506072] px-4 py-3.5 rounded-2xl text-[#1e1b18] font-semibold text-sm shadow-sm transition-colors"
-                      placeholder={field.ph}
-                      value={field.val}
-                      onChange={e => field.set(e.target.value)}
-                    />
-                  </div>
-                ))}
-
-                <div className="bg-[#d8e6d8] rounded-2xl p-4 border border-[#bccabd] flex items-start gap-2.5">
-                  <span className="text-[#3d4a40] text-lg">🔒</span>
-                  <p className="text-[#3d4a40] text-xs font-semibold leading-relaxed">
-                    All your data is stored privately on this device. Nothing is uploaded to external servers.
-                  </p>
-                </div>
-              </div>
-            )}
-          </motion.div>
-        </AnimatePresence>
-      </div>
-
-      {/* ─── Bottom CTA ─── */}
-      <div className="relative z-10 px-7 py-6 space-y-2.5">
-        {step < totalSteps - 1 ? (
-          <button
-            onClick={() => setStep(s => s + 1)}
-            disabled={!canProceed()}
-            className={`w-full py-4 rounded-2xl flex items-center justify-center gap-2 font-bold text-sm tracking-wide transition-all ${
-              canProceed()
-                ? 'bg-[#506072] text-white shadow-md hover:bg-[#3d4a57] active:scale-[0.98]'
-                : 'bg-[#e8e1dc] text-[#74777d] cursor-not-allowed'
-            }`}
-          >
-            Continue
-            <ChevronRight size={18} />
-          </button>
-        ) : (
-          <button
-            onClick={handleComplete}
-            className="w-full py-4 rounded-2xl flex items-center justify-center gap-2 font-bold text-sm bg-[#556257] text-white shadow-md hover:bg-[#3d4a40] active:scale-[0.98] transition-all"
-          >
-            <CheckCircle size={18} />
-            Start My Journey 🌸
-          </button>
-        )}
-
-        {step > 0 && (
-          <button
-            onClick={() => setStep(s => s - 1)}
-            className="w-full py-2 text-[#74777d] font-semibold text-sm hover:text-[#44474c] transition-colors"
-          >
-            ← Go back
-          </button>
-        )}
       </div>
     </div>
   );

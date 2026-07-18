@@ -1,7 +1,7 @@
 import React, { useState } from 'react';
 import { BABY_WEEKS, getWeeksFromDueDate, getTrimester } from '../data/babyData';
 import { useAppStore } from '../store/useAppStore';
-import { ChevronLeft, ChevronRight, Ruler, Scale, Heart, Calendar, Eye } from 'lucide-react';
+import { ChevronLeft, ChevronRight, Ruler, Scale, Heart, Calendar, Eye, Compass, Info } from 'lucide-react';
 import { motion, AnimatePresence } from 'framer-motion';
 
 interface BabyScreenProps {
@@ -12,39 +12,36 @@ const TRIMESTER_INFO = {
   1: {
     label: '1st Trimester',
     range: 'Weeks 1–12',
-    color: 'from-[#506072] to-[#9babc0]',
-    bg: 'bg-[#faf2ed]',
-    border: 'border-[#e8e1dc]',
-    text: 'text-[#506072]',
-    desc: "Your baby's major organs and structures are developing. Most critical period for fetal development.",
+    bg: 'bg-[#FFF8F7]',
+    border: 'border-[#FFE7EC]',
+    text: 'text-[#F58FA6]',
+    desc: "Your baby's major organs and structures are developing. This is the foundation of your baby's neural and physiological development.",
   },
   2: {
     label: '2nd Trimester',
     range: 'Weeks 13–27',
-    color: 'from-[#665a6f] to-[#ebdaf4]',
-    bg: 'bg-[#faf2ed]',
-    border: 'border-[#e8e1dc]',
-    text: 'text-[#665a6f]',
-    desc: 'Often the most comfortable trimester. Baby is growing rapidly and you may feel movements!',
+    bg: 'bg-[#FFF8F7]',
+    border: 'border-[#FFE7EC]',
+    text: 'text-[#8E7D9E]',
+    desc: 'Commonly known as the golden period. Your energy increases, baby begins movement patterns, and initial flutters (quickening) begin.',
   },
   3: {
     label: '3rd Trimester',
     range: 'Weeks 28–40',
-    color: 'from-[#556257] to-[#bccabd]',
-    bg: 'bg-[#faf2ed]',
-    border: 'border-[#bccabd]/35',
-    text: 'text-[#556257]',
-    desc: 'Final stretch! Baby is preparing for life outside the womb. Getting ready for birth.',
+    bg: 'bg-[#FFF8F7]',
+    border: 'border-[#FFE7EC]',
+    text: 'text-[#8BCF9D]',
+    desc: 'The final stretch! Your baby is growing rapidly, developing fat layers, practicing breathing, and preparing for birth.',
   },
 };
 
 export default function BabyScreen({ onBack }: BabyScreenProps) {
   const { profile } = useAppStore();
-  const currentWeek = getWeeksFromDueDate(profile.dueDate) || 24;
+  const currentWeek = getWeeksFromDueDate(profile.dueDate) || 28; // Default 28 weeks as requested
   const [selectedWeek, setSelectedWeek] = useState(currentWeek);
   const [view, setView] = useState<'week' | 'timeline'>('week');
 
-  const weekData = BABY_WEEKS[selectedWeek - 1] || BABY_WEEKS[23];
+  const weekData = BABY_WEEKS[selectedWeek - 1] || BABY_WEEKS[27];
   const trimester = getTrimester(selectedWeek);
   const trimesterInfo = TRIMESTER_INFO[trimester as 1 | 2 | 3];
 
@@ -54,39 +51,43 @@ export default function BabyScreen({ onBack }: BabyScreenProps) {
   };
 
   return (
-    <div className="flex flex-col h-full bg-transparent">
-      {/* Header */}
-      <div className="bg-[#f4ede7] rounded-3xl p-6 border border-[#e8e1dc] shadow-sm relative overflow-hidden mb-6">
-        <div className="flex items-center gap-3 mb-6">
+    <div className="flex flex-col h-full bg-transparent space-y-6">
+      
+      {/* Header Panel */}
+      <div className="bg-[#FFF8F7] rounded-[32px] p-6 border border-[#FFE7EC] shadow-xs relative overflow-hidden">
+        <div className="flex items-center gap-3.5 mb-6">
           {onBack && (
             <button 
               onClick={onBack} 
-              className="w-8 h-8 rounded-full bg-white/80 hover:bg-white flex items-center justify-center text-[#506072] border border-[#e8e1dc] shadow-sm transition-transform active:scale-95"
+              className="w-9 h-9 rounded-full bg-white border border-[#FFE7EC] hover:scale-105 transition-transform flex items-center justify-center text-[#2D2A32]"
             >
               <ChevronLeft size={16} />
             </button>
           )}
-          <span className="text-xl">🤰</span>
-          <h1 className="font-serif text-xl font-bold text-[#1e1b18]">Baby Development</h1>
+          <span className="text-2xl filter drop-shadow-sm select-none">🤰</span>
+          <div>
+            <h1 className="font-serif text-xl font-bold text-[#2D2A32]">Baby Growth Tracker</h1>
+            <p className="text-[10px] text-[#77738A] font-bold uppercase tracking-wider mt-0.5">Explore weekly fetal milestones</p>
+          </div>
         </div>
 
-        {/* Week Selector */}
-        <div className="flex items-center justify-between">
+        {/* Dynamic Week Selector Dial */}
+        <div className="flex items-center justify-between px-2">
           <button
             onClick={() => goToWeek(selectedWeek - 1)}
             disabled={selectedWeek <= 1}
-            className="w-10 h-10 bg-white hover:bg-gray-50 rounded-full flex items-center justify-center border border-[#e8e1dc] disabled:opacity-40 disabled:hover:bg-white shadow-sm transition-transform active:scale-95"
+            className="w-10 h-10 bg-white hover:bg-gray-50 border border-[#FFE7EC] rounded-full flex items-center justify-center disabled:opacity-30 disabled:pointer-events-none shadow-xs active:scale-95 transition-transform"
           >
-            <ChevronLeft size={18} className="text-[#506072]" />
+            <ChevronLeft size={18} className="text-[#2D2A32]" />
           </button>
 
-          <div className="text-center">
-            <p className="text-[10px] text-gray-400 font-bold uppercase tracking-wider">Gestational Week</p>
-            <p className="font-serif text-5xl font-bold text-[#1e1b18] mt-1">{selectedWeek}</p>
+          <div className="text-center relative">
+            <span className="text-[9px] text-[#77738A] font-bold uppercase tracking-widest block">Week</span>
+            <span className="font-serif text-5xl font-black text-[#2D2A32] block leading-none my-1 select-none">{selectedWeek}</span>
             {selectedWeek === currentWeek && (
-              <div className="inline-flex items-center gap-1.5 mt-2 bg-[#d8e6d8] px-3 py-1 rounded-full border border-[#bccabd]/40">
-                <div className="w-1.5 h-1.5 bg-[#556257] rounded-full animate-pulse" />
-                <span className="text-[9px] text-[#3d4a40] font-bold uppercase tracking-wider">Current Week</span>
+              <div className="inline-flex items-center gap-1.5 px-3 py-1 bg-[#E8F6ED] border border-[#8BCF9D]/40 rounded-full">
+                <span className="w-1.5 h-1.5 bg-[#8BCF9D] rounded-full animate-pulse" />
+                <span className="text-[8px] text-[#8BCF9D] font-extrabold tracking-widest uppercase">Current Week</span>
               </div>
             )}
           </div>
@@ -94,145 +95,150 @@ export default function BabyScreen({ onBack }: BabyScreenProps) {
           <button
             onClick={() => goToWeek(selectedWeek + 1)}
             disabled={selectedWeek >= 40}
-            className="w-10 h-10 bg-white hover:bg-gray-50 rounded-full flex items-center justify-center border border-[#e8e1dc] disabled:opacity-40 disabled:hover:bg-white shadow-sm transition-transform active:scale-95"
+            className="w-10 h-10 bg-white hover:bg-gray-50 border border-[#FFE7EC] rounded-full flex items-center justify-center disabled:opacity-30 disabled:pointer-events-none shadow-xs active:scale-95 transition-transform"
           >
-            <ChevronRight size={18} className="text-[#506072]" />
+            <ChevronRight size={18} className="text-[#2D2A32]" />
           </button>
         </div>
       </div>
 
-      {/* Tab Switcher */}
-      <div className="flex bg-[#faf2ed] rounded-2xl p-1.5 border border-[#e8e1dc] mb-6">
+      {/* View Switcher Tabs */}
+      <div className="flex bg-[#FFE7EC]/60 rounded-2xl p-1.5 border border-[#FFE7EC]">
         <button
           onClick={() => setView('week')}
-          className={`flex-1 py-2.5 rounded-xl text-xs font-bold transition-all ${
+          className={`flex-1 py-2.5 rounded-xl text-xs font-bold transition-all duration-200 ${
             view === 'week' 
-              ? 'bg-[#506072] text-white shadow-sm' 
-              : 'text-gray-500 hover:text-gray-800'
+              ? 'bg-[#F58FA6] text-white shadow-xs' 
+              : 'text-[#77738A] hover:text-[#2D2A32]'
           }`}
         >
-          🔍 Week Details
+          🔍 Weekly Overview
         </button>
         <button
           onClick={() => setView('timeline')}
-          className={`flex-1 py-2.5 rounded-xl text-xs font-bold transition-all ${
+          className={`flex-1 py-2.5 rounded-xl text-xs font-bold transition-all duration-200 ${
             view === 'timeline' 
-              ? 'bg-[#506072] text-white shadow-sm' 
-              : 'text-gray-500 hover:text-gray-800'
+              ? 'bg-[#F58FA6] text-white shadow-xs' 
+              : 'text-[#77738A] hover:text-[#2D2A32]'
           }`}
         >
-          📅 Full Timeline
+          📅 Complete Timeline
         </button>
       </div>
 
-      {/* Content Area */}
+      {/* Main Switchable Contents */}
       <div className="flex-1">
         <AnimatePresence mode="wait">
           {view === 'week' ? (
             <motion.div
-              key="week"
-              initial={{ opacity: 0, y: 10 }}
+              key="week-details"
+              initial={{ opacity: 0, y: 12 }}
               animate={{ opacity: 1, y: 0 }}
-              exit={{ opacity: 0, y: -10 }}
-              className="space-y-5"
+              exit={{ opacity: 0, y: -12 }}
+              transition={{ duration: 0.3 }}
+              className="space-y-6"
             >
-              {/* Baby Size Visual Representation */}
-              <div className="bg-white rounded-3xl p-5 border border-[#e8e1dc] shadow-sm">
-                <div className="flex items-center gap-4">
-                  <div className="w-20 h-20 bg-[#faf2ed] border border-[#e8e1dc] rounded-2xl flex items-center justify-center text-5xl animate-float">
+              {/* Size visual box - Large Rounded Card */}
+              <div className="bg-[#FFFDFB] rounded-[32px] p-6 border border-[#FFE7EC] shadow-xs">
+                <div className="flex items-center gap-5">
+                  <div className="w-20 h-20 bg-[#FFF8F7] border border-[#FFE7EC] rounded-2xl flex items-center justify-center text-4xl animate-float shadow-xs select-none">
                     {weekData.emoji}
                   </div>
                   <div>
-                    <p className="text-[10px] text-gray-400 font-bold uppercase tracking-wider">Size Comparison</p>
-                    <h2 className="font-serif text-xl font-bold text-[#1e1b18] mt-0.5">{weekData.size}</h2>
-                    <span className={`inline-block text-[9px] font-bold uppercase tracking-wider ${trimesterInfo.text} mt-1.5`}>
+                    <span className="text-[9px] text-[#77738A] font-bold uppercase tracking-widest block">Size Comparison</span>
+                    <h2 className="font-serif text-xl font-bold text-[#2D2A32] mt-0.5">{weekData.size}</h2>
+                    <span className={`inline-block text-[8px] font-extrabold tracking-widest uppercase mt-2 px-2.5 py-0.5 rounded-full ${trimesterInfo.text} bg-[#FFF8F7] border border-[#FFE7EC]`}>
                       {trimesterInfo.label}
                     </span>
                   </div>
                 </div>
 
-                {/* Measurements */}
-                <div className="grid grid-cols-2 gap-3 mt-5">
-                  <div className="bg-[#faf2ed] rounded-2xl p-3.5 flex items-center gap-3 border border-[#e8e1dc]">
-                    <div className="w-8 h-8 rounded-full bg-white flex items-center justify-center text-[#506072] border border-[#e8e1dc]">
-                      <Scale size={14} />
+                {/* Growth stats */}
+                <div className="grid grid-cols-2 gap-4 mt-6">
+                  <div className="bg-[#FFF8F7] rounded-2xl p-4 flex items-center gap-3.5 border border-[#FFE7EC]">
+                    <div className="w-9 h-9 bg-white border border-[#FFE7EC] rounded-xl flex items-center justify-center text-[#2D2A32]">
+                      <Scale size={15} />
                     </div>
                     <div>
-                      <p className="text-[9px] text-gray-400 font-bold uppercase tracking-wider">Weight</p>
-                      <p className="text-base font-bold text-gray-800 mt-0.5">
+                      <span className="text-[9px] text-[#77738A] font-bold uppercase tracking-wider block">Est. Weight</span>
+                      <span className="text-sm font-extrabold text-[#2D2A32]">
                         {weekData.weightGrams < 1000
-                          ? `${weekData.weightGrams}g`
-                          : `${(weekData.weightGrams / 1000).toFixed(2)}kg`}
-                      </p>
+                          ? `${weekData.weightGrams} g`
+                          : `${(weekData.weightGrams / 1000).toFixed(2)} kg`}
+                      </span>
                     </div>
                   </div>
-                  <div className="bg-[#faf2ed] rounded-2xl p-3.5 flex items-center gap-3 border border-[#e8e1dc]">
-                    <div className="w-8 h-8 rounded-full bg-white flex items-center justify-center text-[#506072] border border-[#e8e1dc]">
-                      <Ruler size={14} />
+
+                  <div className="bg-[#FFF8F7] rounded-2xl p-4 flex items-center gap-3.5 border border-[#FFE7EC]">
+                    <div className="w-9 h-9 bg-white border border-[#FFE7EC] rounded-xl flex items-center justify-center text-[#2D2A32]">
+                      <Ruler size={15} />
                     </div>
                     <div>
-                      <p className="text-[9px] text-gray-400 font-bold uppercase tracking-wider">Length</p>
-                      <p className="text-base font-bold text-gray-800 mt-0.5">{weekData.lengthCm} cm</p>
+                      <span className="text-[9px] text-[#77738A] font-bold uppercase tracking-wider block">Est. Length</span>
+                      <span className="text-sm font-extrabold text-[#2D2A32]">{weekData.lengthCm} cm</span>
                     </div>
                   </div>
                 </div>
               </div>
 
-              {/* Weekly Milestone */}
-              <div className="bg-white rounded-3xl p-5 border border-[#e8e1dc] shadow-sm">
+              {/* Milestone panel */}
+              <div className="bg-[#FFFDFB] rounded-[32px] p-6 border border-[#FFE7EC] shadow-xs">
                 <div className="flex items-center gap-2 mb-3">
-                  <Heart size={16} className="text-[#506072] fill-[#faf2ed]" />
-                  <h3 className="font-serif text-base font-bold text-gray-800">Weekly Milestone</h3>
+                  <Heart size={16} className="text-[#F58FA6] fill-[#FFE7EC]" />
+                  <h3 className="font-serif text-sm font-bold text-[#2D2A32]">Weekly Milestone</h3>
                 </div>
-                <p className="text-gray-600 text-xs font-semibold leading-relaxed">{weekData.milestone}</p>
+                <p className="text-xs font-semibold text-[#77738A] leading-relaxed">{weekData.milestone}</p>
               </div>
 
-              {/* Baby's Development Details */}
-              <div className="bg-white rounded-3xl p-5 border border-[#e8e1dc] shadow-sm">
-                <div className="flex items-center gap-2 mb-4">
-                  <Eye size={16} className="text-[#665a6f]" />
-                  <h3 className="font-serif text-base font-bold text-gray-800">Fetal Development</h3>
+              {/* Fetal development list */}
+              <div className="bg-[#FFFDFB] rounded-[32px] p-6 border border-[#FFE7EC] shadow-xs">
+                <div className="flex items-center gap-2 mb-4.5">
+                  <Eye size={16} className="text-[#8E7D9E]" />
+                  <h3 className="font-serif text-sm font-bold text-[#2D2A32]">Fetal Anatomical Development</h3>
                 </div>
-                <div className="space-y-3">
+                
+                <div className="space-y-4">
                   {weekData.development.map((item, i) => (
-                    <div key={i} className="flex items-start gap-3">
-                      <div className="w-5 h-5 rounded-full bg-[#f4ede7] border border-[#e8e1dc] flex items-center justify-center flex-shrink-0 mt-0.5">
-                        <span className="text-[9px] font-bold text-[#506072]">{i + 1}</span>
+                    <div key={i} className="flex items-start gap-3.5">
+                      <div className="w-5.5 h-5.5 rounded-full bg-[#FFE7EC]/60 border border-[#FFE7EC] flex items-center justify-center flex-shrink-0 mt-0.5">
+                        <span className="text-[9px] font-bold text-[#2D2A32]">{i + 1}</span>
                       </div>
-                      <p className="text-gray-600 text-xs font-semibold leading-relaxed">{item}</p>
+                      <p className="text-xs font-semibold text-[#77738A] leading-relaxed mt-0.5">{item}</p>
                     </div>
                   ))}
                 </div>
               </div>
 
-              {/* Tip for Mother */}
-              <div className="bg-[#faf2ed] border border-[#e8e1dc] rounded-3xl p-5 flex items-start gap-4">
-                <span className="text-2xl">💡</span>
+              {/* Tips */}
+              <div className="bg-[#F3EFFF] border border-[#EBE6FB] rounded-[32px] p-5 flex items-start gap-4 shadow-xs">
+                <span className="text-2xl filter drop-shadow-sm select-none">💡</span>
                 <div>
-                  <h4 className="text-[10px] font-bold text-[#506072] uppercase tracking-wider">Tip for Mama</h4>
-                  <p className="text-gray-600 text-xs font-medium mt-1 leading-relaxed italic">
+                  <h4 className="text-[10px] font-bold text-[#8E7D9E] uppercase tracking-widest">Mama Care Note</h4>
+                  <p className="text-xs font-semibold text-[#77738A] mt-1 italic leading-relaxed">
                     "{weekData.motherTip}"
                   </p>
                 </div>
               </div>
 
-              {/* Trimester Description */}
-              <div className="bg-[#faf2ed] rounded-3xl p-5 border border-[#e8e1dc] text-xs">
-                <h4 className="font-bold text-[#506072] uppercase tracking-widest text-[9px]">{trimesterInfo.label} · {trimesterInfo.range}</h4>
-                <p className="text-gray-500 font-medium leading-relaxed mt-1.5">{trimesterInfo.desc}</p>
+              {/* Trimester overview */}
+              <div className="bg-[#FFF8F7] rounded-[32px] p-5 border border-[#FFE7EC] text-xs">
+                <span className={`text-[9px] font-extrabold tracking-widest uppercase ${trimesterInfo.text}`}>
+                  {trimesterInfo.label} · {trimesterInfo.range}
+                </span>
+                <p className="text-[#77738A] font-semibold leading-relaxed mt-2">{trimesterInfo.desc}</p>
               </div>
+
             </motion.div>
           ) : (
             <motion.div
-              key="timeline"
-              initial={{ opacity: 0, y: 10 }}
+              key="week-timeline"
+              initial={{ opacity: 0, y: 12 }}
               animate={{ opacity: 1, y: 0 }}
-              exit={{ opacity: 0, y: -10 }}
-              className="space-y-2.5 pb-12"
+              exit={{ opacity: 0, y: -12 }}
+              transition={{ duration: 0.3 }}
+              className="space-y-3 pb-8"
             >
               {BABY_WEEKS.map(w => {
-                const wTrimester = getTrimester(w.week);
-                const wInfo = TRIMESTER_INFO[wTrimester as 1 | 2 | 3];
                 const isCurrent = w.week === currentWeek;
                 const isPast = w.week < currentWeek;
 
@@ -240,35 +246,36 @@ export default function BabyScreen({ onBack }: BabyScreenProps) {
                   <button
                     key={w.week}
                     onClick={() => { setSelectedWeek(w.week); setView('week'); }}
-                    className={`w-full text-left rounded-2xl p-4 flex items-center gap-4 transition-all border ${
+                    className={`w-full text-left rounded-2xl p-4 flex items-center gap-4 transition-all duration-200 border ${
                       isCurrent
-                        ? 'bg-[#506072] text-white border-[#506072] shadow-md scale-102'
+                        ? 'bg-[#F58FA6] text-white border-[#F58FA6] shadow-md scale-101'
                         : isPast
-                        ? 'bg-[#faf2ed]/55 border-[#e8e1dc]/50 opacity-65'
-                        : 'bg-white hover:bg-gray-50 border-[#e8e1dc]'
+                        ? 'bg-white/40 border-[#FFE7EC] opacity-70'
+                        : 'bg-[#FFFDFB] border-[#FFE7EC] hover:bg-[#FFF8F7]'
                     }`}
                   >
-                    <div className={`w-11 h-11 rounded-xl flex items-center justify-center text-2xl flex-shrink-0 ${
-                      isCurrent ? 'bg-white/20' : 'bg-[#faf2ed] border border-[#e8e1dc]'
+                    <div className={`w-11 h-11 rounded-xl flex items-center justify-center text-2xl flex-shrink-0 select-none ${
+                      isCurrent ? 'bg-white/20' : 'bg-[#FFF8F7] border border-[#FFE7EC]'
                     }`}>
                       {w.emoji}
                     </div>
+                    
                     <div className="flex-1 min-w-0">
                       <div className="flex items-center gap-2">
-                        <span className={`text-sm font-bold ${isCurrent ? 'text-white' : 'text-gray-800'}`}>
+                        <span className={`text-xs font-extrabold uppercase tracking-wide ${isCurrent ? 'text-white' : 'text-[#2D2A32]'}`}>
                           Week {w.week}
                         </span>
                         {isCurrent && (
-                          <span className="bg-white/25 text-white text-[8px] font-bold px-2 py-0.5 rounded-full uppercase tracking-wider">
+                          <span className="bg-white/30 text-white text-[8px] font-bold px-2 py-0.5 rounded-full uppercase tracking-widest">
                             You are here
                           </span>
                         )}
                       </div>
-                      <p className={`text-xs truncate mt-0.5 font-medium ${isCurrent ? 'text-white/80' : 'text-gray-400'}`}>
-                        {w.size} comparison · {w.milestone}
+                      <p className={`text-[11px] truncate mt-0.5 font-bold ${isCurrent ? 'text-white/80' : 'text-[#77738A]'}`}>
+                        Size: {w.size} · {w.milestone}
                       </p>
                     </div>
-                    <ChevronRight size={14} className={isCurrent ? 'text-white/70' : 'text-gray-300'} />
+                    <ChevronRight size={14} className={isCurrent ? 'text-white/60' : 'text-gray-300'} />
                   </button>
                 );
               })}
@@ -276,6 +283,7 @@ export default function BabyScreen({ onBack }: BabyScreenProps) {
           )}
         </AnimatePresence>
       </div>
+
     </div>
   );
 }

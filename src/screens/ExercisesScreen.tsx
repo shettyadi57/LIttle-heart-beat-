@@ -1,5 +1,5 @@
 import React, { useState, useEffect, useRef } from 'react';
-import { Play, CheckCircle, Info, ChevronLeft, Pause, RotateCcw, Volume2, Wind } from 'lucide-react';
+import { Play, CheckCircle, Info, ChevronLeft, Pause, RotateCcw, Volume2, VolumeX, Flame } from 'lucide-react';
 import { useAppStore } from '../store/useAppStore';
 import { i18n } from '../i18n';
 import { motion, AnimatePresence } from 'framer-motion';
@@ -204,47 +204,51 @@ export default function ExercisesScreen({ onBack }: ExercisesScreenProps) {
   };
 
   return (
-    <div className="flex flex-col h-full bg-transparent">
+    <div className="flex flex-col h-full bg-transparent space-y-6">
+      
       {/* Header */}
-      <div className="bg-[#f4ede7] rounded-3xl p-6 border border-[#e8e1dc] shadow-sm relative overflow-hidden mb-6">
+      <div className="bg-[#FFF8F7] rounded-[32px] p-6 border border-[#FFE7EC] shadow-xs relative overflow-hidden">
         <div className="flex items-center justify-between">
-          <div className="flex items-center gap-3">
+          <div className="flex items-center gap-3.5">
             <button 
               onClick={onBack} 
-              className="w-8 h-8 rounded-full bg-white/80 hover:bg-white flex items-center justify-center text-[#506072] border border-[#e8e1dc] shadow-sm transition-transform active:scale-95"
+              className="w-9 h-9 rounded-full bg-white border border-[#FFE7EC] hover:scale-105 transition-transform flex items-center justify-center text-[#2D2A32]"
             >
               <ChevronLeft size={16} />
             </button>
             <div>
-              <h1 className="font-serif text-2xl font-bold text-[#1e1b18] mb-1">🧘 Safe Workouts</h1>
-              <p className="text-gray-500 text-xs font-semibold">Trimester-specific pregnancy exercises</p>
+              <h1 className="font-serif text-2xl font-bold text-[#2D2A32] mb-0.5">🧘 Safe Workouts</h1>
+              <p className="text-xs font-semibold text-[#77738A]">Trimester-specific prenatal stretching plans</p>
             </div>
           </div>
-          <div className="bg-[#d8e6d8] px-3.5 py-1.5 rounded-full border border-[#bccabd]/40 text-xs font-bold text-[#3d4a40] uppercase tracking-wider">
-            🔥 {exerciseStreak} Days Streak
+          
+          {/* Flame streak badge */}
+          <div className="inline-flex items-center gap-1.5 px-3.5 py-1.5 bg-[#FFE7EC] border border-[#F58FA6]/30 rounded-full text-xs font-extrabold text-[#F58FA6] uppercase tracking-wider shadow-xs">
+            <Flame size={14} className="animate-pulse" />
+            {exerciseStreak} Days Streak
           </div>
         </div>
       </div>
 
-      <div className="flex-1 overflow-y-auto space-y-5 pb-12">
-        {/* Disclaimer */}
-        <div className="bg-[#faf2ed] p-4 rounded-2xl border border-[#e8e1dc] flex items-start gap-3">
-          <Info size={16} className="text-[#506072] flex-shrink-0 mt-0.5" />
-          <p className="text-gray-500 text-xs font-medium leading-relaxed">
+      <div className="flex-1 overflow-y-auto space-y-6 pb-12">
+        {/* Warning Disclaimer */}
+        <div className="bg-[#FFF8F7] p-4.5 rounded-[24px] border border-[#FFE7EC] flex items-start gap-3">
+          <Info size={16} className="text-[#2D2A32] flex-shrink-0 mt-0.5" />
+          <p className="text-gray-500 text-xs font-semibold leading-relaxed">
             {i18n.t('consult_doctor') || 'Always consult your physician before starting any exercise. Stop immediately if you experience dizziness, back pain, or shortness of breath.'}
           </p>
         </div>
 
         {/* Trimester Tabs */}
-        <div className="flex bg-[#faf2ed] rounded-2xl p-1.5 border border-[#e8e1dc]">
+        <div className="flex bg-[#FFE7EC]/60 rounded-2xl p-1.5 border border-[#FFE7EC]">
           {[1, 2, 3].map(t => (
             <button
               key={t}
               onClick={() => setActiveTrimester(t)}
-              className={`flex-1 py-2.5 rounded-xl text-xs font-bold transition-all ${
+              className={`flex-1 py-2.5 rounded-xl text-xs font-bold transition-all duration-200 ${
                 activeTrimester === t
-                  ? 'bg-[#506072] text-white shadow-sm'
-                  : 'text-gray-500 hover:text-gray-800'
+                  ? 'bg-[#F58FA6] text-white shadow-xs'
+                  : 'text-[#77738A] hover:text-[#2D2A32]'
               }`}
             >
               Trimester {t}
@@ -253,26 +257,26 @@ export default function ExercisesScreen({ onBack }: ExercisesScreenProps) {
         </div>
 
         {/* Workout list */}
-        <div className="space-y-3.5">
+        <div className="space-y-4">
           {EXERCISES_DATA[activeTrimester].map(item => (
             <motion.div
               key={item.id}
               initial={{ opacity: 0, y: 8 }}
               animate={{ opacity: 1, y: 0 }}
-              className="bg-white rounded-3xl p-5 border border-[#e8e1dc] shadow-sm"
+              className="bg-white rounded-[32px] p-5 border border-[#FFE7EC] shadow-xs"
             >
-              <div className="flex justify-between items-start gap-4 mb-2">
+              <div className="flex justify-between items-start gap-4 mb-3">
                 <div>
-                  <h3 className="font-serif text-base font-bold text-gray-800">{item.name}</h3>
-                  <span className="inline-block mt-1 bg-[#faf2ed] border border-[#e8e1dc]/80 text-[#506072] text-[10px] font-bold px-2.5 py-0.5 rounded-full uppercase tracking-wider">
+                  <h3 className="font-serif text-base font-bold text-[#2D2A32]">{item.name}</h3>
+                  <span className="inline-block mt-1 bg-[#FFF8F7] border border-[#FFE7EC] text-[#77738A] text-[10px] font-bold px-2.5 py-0.5 rounded-full uppercase tracking-wider">
                     ⏱️ {Math.floor(item.durationSeconds / 60)} min {item.durationSeconds % 60 > 0 ? `${item.durationSeconds % 60}s` : ''}
                   </span>
                 </div>
                 <button
                   onClick={() => startWorkout(item)}
-                  className="w-10 h-10 bg-[#faf2ed] hover:bg-[#f4ede7] border border-[#e8e1dc] rounded-full flex items-center justify-center text-[#506072] shadow-sm transition-transform active:scale-95"
+                  className="w-10 h-10 bg-[#FFF8F7] hover:bg-[#FFE7EC]/40 border border-[#FFE7EC] rounded-full flex items-center justify-center text-[#2D2A32] shadow-xs active:scale-95 transition-all"
                 >
-                  <Play size={16} fill="currentColor" />
+                  <Play size={15} fill="currentColor" />
                 </button>
               </div>
 
@@ -280,9 +284,9 @@ export default function ExercisesScreen({ onBack }: ExercisesScreenProps) {
 
               <button
                 onClick={() => { markExerciseDone(); alert("Streak updated! 🔥"); }}
-                className="w-full py-2.5 rounded-xl border border-[#bccabd] bg-[#d8e6d8] text-[#3d4a40] font-bold text-[10px] uppercase tracking-wider flex items-center justify-center gap-1.5 active:scale-99 transition-transform"
+                className="w-full py-3 rounded-xl border border-[#8BCF9D] bg-[#E8F6ED] text-[#8BCF9D] font-bold text-[10px] uppercase tracking-widest flex items-center justify-center gap-1.5 active:scale-99 transition-transform"
               >
-                <CheckCircle size={14} />
+                <CheckCircle size={13} />
                 Mark as Completed
               </button>
             </motion.div>
@@ -290,49 +294,50 @@ export default function ExercisesScreen({ onBack }: ExercisesScreenProps) {
         </div>
       </div>
 
-      {/* Active Workout Timer Overlay */}
+      {/* Active Workout Timer Full Screen Overlay */}
       <AnimatePresence>
         {activeWorkout && (
           <motion.div
             initial={{ opacity: 0 }}
             animate={{ opacity: 1 }}
             exit={{ opacity: 0 }}
-            className="fixed inset-0 bg-[#fff8f3]/95 backdrop-blur-md z-50 flex items-center justify-center p-6"
+            className="fixed inset-0 bg-[#FFF8F7]/95 backdrop-blur-md z-50 flex items-center justify-center p-6"
           >
             <motion.div
-              initial={{ scale: 0.9, y: 20 }}
+              initial={{ scale: 0.95, y: 15 }}
               animate={{ scale: 1, y: 0 }}
-              exit={{ scale: 0.9, y: 20 }}
-              className="bg-white rounded-3xl w-full max-w-sm p-6 border border-[#e8e1dc] relative shadow-xl flex flex-col items-center"
+              exit={{ scale: 0.95, y: 15 }}
+              transition={{ type: 'spring', damping: 25 }}
+              className="bg-white rounded-[36px] w-full max-w-sm p-6 border border-[#FFE7EC] relative shadow-2xl flex flex-col items-center"
             >
-              {/* Voice toggle */}
+              {/* TTS Voice toggles */}
               <button
                 onClick={() => setTtsEnabled(!ttsEnabled)}
-                className={`absolute top-5 left-5 p-2 rounded-xl border transition-all ${
-                  ttsEnabled ? 'bg-[#faf2ed] border-[#506072] text-[#506072]' : 'bg-white border-gray-200 text-gray-400'
+                className={`absolute top-6 left-6 p-2 rounded-xl border transition-all duration-200 ${
+                  ttsEnabled ? 'bg-[#FFF8F7] border-[#2D2A32] text-[#2D2A32]' : 'bg-white border-gray-200 text-gray-400'
                 }`}
               >
-                <Volume2 size={16} />
+                {ttsEnabled ? <Volume2 size={16} /> : <VolumeX size={16} />}
               </button>
 
-              <button onClick={handleStop} className="absolute top-5 right-5 text-gray-400 p-2 text-sm font-bold">
-                ✕ Close
+              <button onClick={handleStop} className="absolute top-6 right-6 text-gray-400 hover:text-gray-600 p-2 text-xs font-bold uppercase tracking-wider">
+                ✕ Exit
               </button>
 
-              <p className="text-[10px] text-gray-400 font-bold uppercase tracking-wider mb-1.5 mt-8">
-                Workout Session active
+              <p className="text-[9px] text-[#77738A] font-bold uppercase tracking-widest mb-1.5 mt-8">
+                Workout Session Active
               </p>
-              <h2 className="font-serif text-xl font-bold text-gray-800 mb-6 text-center">{activeWorkout.name}</h2>
+              <h2 className="font-serif text-lg font-bold text-[#2D2A32] mb-6 text-center">{activeWorkout.name}</h2>
 
               {/* Progress Count ring */}
-              <div className="w-36 h-36 rounded-full bg-[#faf2ed] border-4 border-[#e8e1dc] flex flex-col items-center justify-center mb-6 relative">
-                <span className="font-serif text-4xl font-black text-[#506072]">{timeLeft}</span>
-                <span className="text-[9px] text-gray-400 font-bold uppercase mt-1">Seconds</span>
+              <div className="w-40 h-40 rounded-full bg-[#FFF8F7] border-4 border-[#FFE7EC] flex flex-col items-center justify-center mb-6 relative shadow-inner">
+                <span className="font-serif text-5xl font-black text-[#2D2A32] tracking-tight">{timeLeft}</span>
+                <span className="text-[9px] text-[#77738A] font-bold uppercase mt-1">Seconds</span>
               </div>
 
               {/* Instructions steps card */}
-              <div className="bg-[#faf2ed] border border-[#e8e1dc]/80 rounded-2xl p-4 w-full text-center mb-6 min-h-[96px] flex items-center justify-center">
-                <p className="text-gray-700 font-semibold text-xs leading-relaxed">
+              <div className="bg-[#FFF8F7] border border-[#FFE7EC] rounded-2xl p-4.5 w-full text-center mb-6 min-h-[100px] flex items-center justify-center shadow-xs">
+                <p className="text-[#2D2A32] font-semibold text-xs leading-relaxed">
                   {activeWorkout.steps[currentStepIndex]}
                 </p>
               </div>
@@ -341,16 +346,16 @@ export default function ExercisesScreen({ onBack }: ExercisesScreenProps) {
               <div className="flex gap-3 w-full">
                 <button
                   onClick={handlePause}
-                  className="flex-1 py-3.5 rounded-xl border border-[#e8e1dc] text-[#506072] font-bold text-xs uppercase tracking-wider flex items-center justify-center gap-1.5"
+                  className="flex-1 py-3.5 rounded-xl border border-[#FFE7EC] text-[#2D2A32] font-bold text-xs uppercase tracking-wider flex items-center justify-center gap-1.5 hover:bg-[#FFF8F7] transition-colors"
                 >
-                  {isTimerRunning ? <Pause size={14} /> : <Play size={14} />}
+                  {isTimerRunning ? <Pause size={13} /> : <Play size={13} />}
                   {isTimerRunning ? 'Pause' : 'Resume'}
                 </button>
                 <button
                   onClick={handleStop}
-                  className="flex-1 py-3.5 rounded-xl bg-[#ba1a1a] hover:bg-[#93000a] text-white font-bold text-xs uppercase tracking-wider flex items-center justify-center"
+                  className="flex-1 py-3.5 rounded-xl bg-[#FF7B7B] hover:bg-[#E56A6A] text-white font-bold text-xs uppercase tracking-wider flex items-center justify-center shadow-xs transition-colors"
                 >
-                  Stop Exercise
+                  Stop
                 </button>
               </div>
             </motion.div>
